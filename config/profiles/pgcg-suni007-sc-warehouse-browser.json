@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "pgcg-suni007-sc-warehouse-browser",
-  "description": "Standalone compatible native-format personal warehouse browser; foreign edits are deferred until ordinary active-character save.",
+  "description": "Standalone native-format warehouse browser with a cropped owner portrait and number between inventories; foreign edits are deferred until ordinary active-character save.",
   "rom": {
     "sha256": "45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989",
     "size": 33554432
@@ -10,7 +10,11 @@
     "engine/warehouse_browser.c",
     "engine/warehouse_browser.s",
     "engine/warehouse_browser_ui.c",
-    "engine/warehouse_browser_ui.s"
+    "engine/warehouse_browser_ui.s",
+    "engine/warehouse_avatar.c",
+    "engine/warehouse_avatar.s",
+    "engine/warehouse_avatar_draw.c",
+    "engine/warehouse_avatar_draw.s"
   ],
   "payload": {
     "offset": "0x1000100",
@@ -126,18 +130,18 @@
     },
     {
       "kind": "bytes",
-      "offset": "0x836f8",
-      "expected": "7cf77afe",
-      "data": "004b1847",
-      "purpose": "Draw transient selected-owner caption after native description, preserving scheduler yield."
+      "offset": "0x8b18",
+      "expected": "10b50648",
+      "data": "00480047",
+      "purpose": "Preserve native sprite walker and append bounded owner portrait and number."
     },
     {
       "kind": "pointer32",
-      "offset": "0x836fc",
-      "expected": "094d2868",
-      "symbol": "WarehouseBrowserDrawPostBridge",
+      "offset": "0x8b1c",
+      "expected": "0468002c",
+      "symbol": "WarehouseAvatarFrameBridge",
       "thumb": true,
-      "purpose": "Typed Thumb post-draw/caption bridge."
+      "purpose": "Typed Thumb owner avatar frame bridge."
     }
   ],
   "defines": {}

@@ -11,14 +11,14 @@
     "crc32": "9433f5ce"
   },
   "input_rom_sha256": "45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989",
-  "patch_rom_sha256": "1bd3e33939d7c1d6df653cb3f88dbd531ef693d355ad746b90e91de61550e364",
+  "patch_rom_sha256": "3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f",
   "provenance": [
     "Dedicated generated test characters, not an existing user save.",
     "Role 0 default Warrior completed introduction; role 1 created through native empty-slot/class/name UI as Magic-user and completed introduction.",
     "Both roles deposited their own native initial items through the bank UI. Role 1 currency stack was explicitly changed from 400 to 100000 in RAM; native bank purchase consumed 500 to unlock second page. No other item or save injection.",
     "Before was written by the original fixed-SC ROM native Save, then both roles were verified in separate fresh cores from battery only.",
-    "Patched candidate05 cold-booted before in one continuous probe process, with no state input. A nearby NPC callback was changed to native bank callback080321FD and active-player position set near the NPC as recorded in commands. Actual A invoked the full native NPC/menu lifecycle. This is a controlled NPC fixture, not a natural town bank route.",
-    "Through actual buttons, active role0 deposited bag3 kind1/id6 into role1 stash1, and withdrew role1 stash0 herb into role0 bag4. Closed native bank and used ordinary native Save. Candidate05 output is byte-identical to candidate04, and after.sav matches both outputs.",
+    "Patched candidate08 cold-booted before in one continuous probe process, with no state input. A nearby NPC callback was changed to native bank callback080321FD and active-player position set near the NPC as recorded in commands. Actual A invoked the full native NPC/menu lifecycle. This is a controlled NPC fixture, not a natural town bank route.",
+    "Through actual buttons, active role0 deposited bag3 kind1/id6 into role1 stash1, and withdrew role1 stash0 herb into role0 bag4. Closed native bank and used ordinary native Save. Candidate08 output is byte-identical to earlier validated native results, and after.sav matches candidate08 output.",
     "After was read by each role in separate fresh cores using only exact patched ROM and battery, without state input or RAM/register changes."
   ],
   "expected": {
@@ -47,8 +47,8 @@
     "unsaved_modified_ram_exported_battery_identical_before": true,
     "unsaved_restart_method": "Fresh-core restart discards RAM; no explicit in-game NoSave menu tested"
   },
-  "visual_status": "Native bank and visible footer verified on candidate05: 2 Pam 1/2, captured 17 frames after switch for deferred native VRAM upload.",
-  "external_evidence": "personal-warehouse-browser-fixtures/browser05-* (no ROM/states/captures/RAM included in source repository)",
+  "visual_status": "Candidate08 actual PNGs show owner-class left-half portrait8x16 at166,60 and owner digit8x8 at166,80, in the vertical gap between bags. Native item description and same-owner sidebar stay intact.",
+  "external_evidence": "personal-warehouse-browser-fixtures/browser08-*; final selected PNGs may be published under the user-authorized docs/screenshots exception.",
   "emulator": {
     "probe_binary_sha256": "5d9fb327484cf96b2e802491fcb4b1bb61e5697286e60b7b4adeef48f256692d",
     "probe_source_sha256": "3b17aa58d9b218213172deb7f7dd58ca9aef6b5737b575a17ccce4fb368717b4",
@@ -56,14 +56,17 @@
     "probe_build_report_sha256": "895f9424b4c69148633c10734e35a1353078ff23ec9f40f23c25539ea10df7a5"
   },
   "evidence_sha256": {
-    "browser05-accepted.commands": "f166bab4f51041eb95ac816368d78a37d51e2e3e9a8f5d4bf2c1e7fbe07aca04",
-    "browser05-accepted.launch.json": "8b4f6aa76589671ce0717e713534ed822c5f040ae27955e486794a1bfb346bdd",
-    "browser05-acceptance.json": "a659b9211e9dd6543f8e3cef1f68e5fa6a6ef3f38f8901df2d657a77c79ee2b9",
-    "browser05-after-cold-report.json": "8303ac3187b3df06ab86e48eaa5abe6097f1a3cebf21a5069a3612ad70cb62f5",
-    "browser05-after-cold-0.commands": "381ff1bbae10bdef03e81e0f8e37cc50ea9a148abe8b7a72eaea1d7c78c50bd8",
-    "browser05-after-cold-1.commands": "97760b082d1865161b294e02026b175dd4ec3d653b6dfc9b1a7bf52f012de0e7",
-    "browser05-owner-page-guards.commands": "7855c864d69e87a37dee16f9c8f09f2eac4b5a56dc948beb071423314f6cab01",
-    "browser05-owner-page-guards.json": "4c550ec2ebf7ee56d7e5fba37587d3129110f7f8d99d8f67b60c2afb931a292c"
+    "browser08-final.commands": "8e0b611de5bcd49671e1a234bd45ffddc1526dd98a0256926f3129f0c51cbe15",
+    "browser08-final.launch.json": "b1b1ae60e4a1fabc085dfccd68735503acb1fd2f70360967de75bf6b3d8a00b9",
+    "browser08-acceptance.json": "d063c253b1fedbb0f9d2e2c0a1ce494c0067474b9a09c17054e14e7dcd2b185c",
+    "browser08-after-cold-report.json": "f935eea27b5f1f09d30b154781d9151e50d359312e60fbdca59386c942301095",
+    "browser08-after-cold-0.commands": "1e5f2d5ce556837b4b5fadd07ad939296076cd9f6c01c5c7f8303925566bf68b",
+    "browser08-after-cold-1.commands": "1b34fd1453f46f49128a8408599271b22b5dd39fadbf57dc0858c32d6105a702",
+    "browser08-owner-page-guards.commands": "1aaa7265dc158d4f11e928c459ad9b723410c2a36a4d02836a7805f0b8d8954b",
+    "browser08-owner-page-guards.json": "59df66e20fbcecb473419f856aa2f25f8f2f1be4eecd339fea7d37a575fc7c4b",
+    "browser08-avatar-a.png": "db0b539b6d2bc95e9d6c4c38d5e242f12dfa744be731830fe802d970e2da2b44",
+    "browser08-final-caption.png": "4280d7f2a64a6e0028a7acca154c13bdf7eb345874a43a206a593933be7af7c9",
+    "browser08-capacity-5.png": "2f31878c95f2fc5ffef0dd70bdd76bc2cc6b646240c8a1954946bee576fa1647"
   },
-  "pagination": "Footer 2 Pam 1/2 means created role slot2, native namePam, page1 of that role's2 unlocked pages. Native right-side page1/2 selectors belong to the same role. R after page2 switches to next created role; empty slots are skipped."
+  "pagination": "Digit1/2 identifies created role slot1/2. Native right-side numbers select unlocked pages of that same owner. L/R changes owner only at page boundaries and skips uncreated roles."
 }

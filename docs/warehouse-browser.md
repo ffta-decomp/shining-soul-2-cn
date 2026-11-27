@@ -1,6 +1,6 @@
 # Browse the eight personal warehouses in one SAV
 
-Status: implemented and host-tested; candidate 05 passed original-format
+Status: implemented and host-tested; avatar candidate 08 passed original-format
 battery cold boot, native UI transfers, ordinary save and both-role battery-only
 fresh-core reload. The superseded
 canonical shared-warehouse experiment is preserved outside the repository;
@@ -55,7 +55,9 @@ literal `0x0801356C` has one Thumb literal-load reference in the initializer,
 at `0x08013230`; native save/load/copy payload lengths remain `0xCAC`.
 The context holds selected/active owner, lazily discovered validity, names,
 page counts, original primary/associated payload fingerprints, eight dirty
-pointers and a short UI caption/timer. It contains no foreign items initially.
+pointers, class/color metadata and the cropped-avatar cache. The current ARM
+context uses 480 bytes within the same 512-byte allocation. It contains no
+foreign items initially.
 
 The native manager already owns the visible 1,200-byte stock array. A foreign
 owner receives a separate 1,200-byte dirty allocation **before** a potentially
@@ -239,3 +241,29 @@ whole-game peak claim; see the inspector's raw-boundary anomaly notes above.
 The native sidebar numbers are the selected owner's pages, not character
 slots. The footer `2 Pam 1/2` means character 2 Pam, page 1 of 2 unlocked pages.
 Gray alone does not distinguish an unselected page from a locked one.
+
+## Accepted avatar revision 08
+
+The latest ROM is
+`3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f`.
+It replaces the historical 05 footer caption with a half-face and owner number
+in the passage between inventories. Native page selection remains unchanged;
+all five pages fit alongside the indicator. See [the resource and ownership
+audit](warehouse-avatar.md) and [actual screenshots](screenshots/README.md).
+
+The exact candidate repeated the full fresh battery boot, controlled complete
+native-bank entry, actual button transfers, ordinary native save and separate
+fresh-core battery-only reloads of both roles. The output battery is identical
+to the accepted earlier result: `6436e5db9efcaa64398723d89287f765557ad53bce782d7c9b749e3dc343c985`.
+Foreign bytes outside warehouse/checksum and unrelated sectors remain
+identical. Five-page and held-bank-item branches use only this candidate's
+own fresh-cold states and matching battery, not old-version memory snapshots.
+Pixel comparison found 116 changed pixels, all inside the 8x16 head and 8x8
+number rectangles; all other rendered pixels match the paired layout control.
+The host tests cover OAM/copy/tile limits, palette collision, dual-registry
+lease refcounts and pending-source safety separately from these runtime checks.
+
+The screenshots in `docs/screenshots/manifest.json` are the owner's explicitly
+requested README illustrations. They are the sole curated-capture exception;
+source ROMs, extracted graphics/font atlases and all diagnostic RAM/state
+artifacts remain outside Git.

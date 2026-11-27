@@ -6,8 +6,6 @@
 #define KEY_R 0x100u
 #define KEY_L 0x200u
 #define EMPTY_HAND 22u
-#define UI_VISIBLE 0x100u
-#define UI_CANCELED 0x200u
 
 static volatile u32 *field(void *manager, u32 offset)
 {
@@ -54,8 +52,6 @@ static void refresh(void *manager)
     *field(manager, 8u) = 100u;
     *(volatile u16 *)((u8 *)manager + 0x6Au) = 100u;
     *field(manager, 0x2Cu) = 1u;
-    if (WarehouseBrowserUiState())
-        *WarehouseBrowserUiState() = 60u | (*WarehouseBrowserUiState() & (UI_VISIBLE | UI_CANCELED));
     if (state == 13u && cursor < 15u)
         *field(manager, 0xF0u) = (u32)(unsigned long)((u8 *)manager + 0x104u +
                                (*field(manager, 0x44u) * 15u + cursor) * 16u);
@@ -110,16 +106,6 @@ void WarehouseBrowserUiBeforeInput(void *manager)
     state = *field(manager, 0x18u);
     foreign = WarehouseBrowserOwner() != WarehouseBrowserCurrentSlot();
     pressed = *input(0u);
-    if (WarehouseBrowserUiState()) {
-        *WarehouseBrowserUiState() &= ~UI_CANCELED;
-        if (((*input(1u) | *input(2u)) & 0xF0u) || (pressed & (KEY_A | KEY_B))) {
-            if (*WarehouseBrowserUiState() & UI_VISIBLE) {
-                *(volatile u16 *)((u8 *)manager + 0x6Au) = 100u;
-                *field(manager, 0x2Cu) = 1u;
-            }
-            *WarehouseBrowserUiState() = UI_CANCELED;
-        }
-    }
 
     /* The original purchase path writes active-character +72. Foreign banks
      * expose existing unlocked pages only; neither money nor progress changes.
@@ -151,8 +137,6 @@ void WarehouseBrowserUiBeforeInput(void *manager)
     *input(2u) &= (u16)~0xF0u;
     if (state == 20u || (*field(manager, 0x28u) & 1u))
         return;
-    if (WarehouseBrowserUiState())
-        *WarehouseBrowserUiState() &= ~UI_CANCELED;
     turn_page(manager, (pressed & KEY_L) != 0u);
 }
 
@@ -173,78 +157,4 @@ void WarehouseBrowserUiAfterInput(void *manager)
         *field(manager, 0x44u) = 0u;
         refresh(manager);
     }
-}
-
-static volatile u16 *hud_map(void)
-{
-#ifdef WAREHOUSE_BROWSER_UI_HOST_TEST
-    return WarehouseBrowserUiHostHudMap;
-#else
-    return (volatile u16 *)0x03005800u;
-#endif
-}
-
-void WarehouseBrowserUiDrawPost(void *manager)
-{
-    const u16 *name;
-    u16 *caption;
-    u32 *ui;
-    u32 count = 0u;
-    u32 index;
-    u32 state;
-    u32 empty = 0u;
-    u32 pages;
-    if (!valid_manager(manager))
-        return;
-    ui = WarehouseBrowserUiState();
-    caption = WarehouseBrowserCaption();
-    name = WarehouseBrowserName();
-    state = *field(manager, 0x18u);
-    if (!ui || !caption || !name)
-        return;
-    if (state != 13u && state != 14u)
-        return;
-    if ((*field(manager, 0x28u) & 3u) || (*ui & UI_CANCELED))
-        return;
-    pages = *field(manager, 0x48u);
-    if (pages < 1u || pages > 5u || *field(manager, 0x44u) >= pages)
-        return;
-    if (state == 13u && *field(manager, 4u) < 15u) {
-        u32 slot = *field(manager, 4u) + *field(manager, 0x44u) * 15u;
-        empty = !*(volatile u16 *)((u8 *)manager + 0x104u + slot * 16u);
-    }
-    if (!(*ui & 255u) && !empty) {
-        if (*ui & UI_VISIBLE) {
-            /* Next native pass restores the selected item's description. */
-            *(volatile u16 *)((u8 *)manager + 0x6Au) = 100u;
-            *field(manager, 0x2Cu) = 1u;
-            *ui &= ~UI_VISIBLE;
-        }
-        return;
-    }
-    if (WarehouseBrowserOwner() >= 8u)
-        return;
-    caption[count++] = (u16)(0xF0u + WarehouseBrowserOwner());
-    caption[count++] = 0xFFu; /* Actual pinned SC blank glyph. */
-    for (index = 0u; index < 8u; ++index) {
-        u16 glyph = name[index];
-        if (glyph == 0xFFFDu || (glyph & 0x8000u) || !glyph || glyph > 0x700u)
-            break;
-        caption[count++] = glyph;
-    }
-    caption[count++] = 0xFFu;
-    caption[count++] = (u16)(0xF0u + *field(manager, 0x44u));
-    caption[count++] = 0xA2u; /* Actual pinned SC slash glyph. */
-    caption[count++] = (u16)(0xEFu + pages);
-    caption[count] = 0xFFFDu;
-    /* At most 14 glyphs fit x=1..28. Clear only the native description rows,
-     * then reuse its existing native glyph and deferred upload machinery.
-     */
-    for (index = 18u * 32u; index < 20u * 32u; ++index)
-        hud_map()[index] = 0u;
-    WarehouseBrowserUiNativeRows(18u, 2u);
-    WarehouseBrowserUiNativePrint(caption, 1u, 18u);
-    *ui |= UI_VISIBLE;
-    if (*ui & 255u)
-        --*ui;
 }

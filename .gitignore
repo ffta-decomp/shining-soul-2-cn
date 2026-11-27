@@ -22,3 +22,10 @@ extracted/
 __pycache__/
 .pytest_cache/
 .DS_Store
+
+# Only the owner-authorized final README captures belong in source.
+*.png
+!docs/screenshots/warehouse-owner-1.png
+!docs/screenshots/warehouse-owner-2.png
+!docs/screenshots/warehouse-five-pages.png
+*.ss1

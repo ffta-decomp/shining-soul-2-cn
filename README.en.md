@@ -1,104 +1,97 @@
-# Shining Soul II: C patches and ROM research
+# Shining Soul II: Simplified Chinese patches
 
-Two independent patches use the original **PGCG + suni007 Simplified Chinese
-repair edition** as input. **Apply either patch directly to that baseline;
-do not stack them.**
+Two independent feature patches target the original **PGCG + suni007 Simplified
+Chinese repair edition**. **Build either directly from that input; do not stack
+them.** The warehouse browser preserves each character's own bank.
 
-| Patch | Features | Status |
-| --- | --- | --- |
-| GEAR03 | Enemy HP bars, deterministic soul forging, second accessory slot | Specified emulator routes, native equipment and battery cold-load checks completed, with the boundaries below |
-| Warehouse browser 05 | Browse existing characters' separate personal banks | Original-format cold boot, native UI transfers, ordinary save and fresh-core battery-only reload of both roles passed |
+## GEAR03: HP bars, soul forging and two accessories
 
-The browser excludes GEAR features and does not use the abandoned experimental
-canonical shared-bank format. The original PGCG translation remains available
-through separate comparison profiles.
+- Enemy overhead bars follow native HP.
+- Forge with a weapon in slot 1, an empty slot 2 and a soul in slot 3. Confirming consumes the soul and adds its level to weapon +N, up to 20. Overflow and cancellation consume nothing; the recipe charges no additional gold.
+- The former soul equipment position becomes a second accessory slot. Both accessories contribute effects; soul activation and its HUD gauge are disabled. An existing equipped soul can be returned to the bag for forging.
 
-Pinned baseline: 32 MiB, AU2J, SHA-256
-`45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989`.
-
-## GEAR03 evidence
-
-Candidate ROM SHA-256:
-`5812113d179fb1fd858ff30273a227249bf8fb2c64f4cb43eabb7b641f67200e`.
-
-- A battery-free cold route reaches the first slime: 60/50/40 HP produces 24/20/16 filled pixels. Menu/resume/death paths were replayed.
-- Actual forge buttons reproduce weapon +3 plus a level-2 soul becoming +5. Plain weapons, cancellation, overflow and invalid inputs were checked. Only the soul is consumed; the other 15 weapon bytes remain unchanged.
-- Actual native equipment buttons place rings in both accessory slots. Native effect traces show both contributions. Native before/after saves were loaded in separate fresh emulator processes using only ROM and battery inputs; both equipment records and effects persist.
-- The inventory reuses its native ACC caption. Soul activation and its HUD gauge are disabled; an existing soul record can be returned to the bag.
-
-The committed soul-forging battery fixtures prove native save/cold persistence
-on earlier forge02 ROM
-`52b0b90b3129f078010dc1a50b2db231247034a0445a64660d86aff609621a93`.
-GEAR03 now also has its own native-save/fresh-core verification: the writer
-explicitly loads the matching battery, reuses the captured positive-result
-CPU/RAM fixture, returns the weapon through actual buttons, and saves natively.
-A new battery-only process retains +5, consumed soul, the other 15 weapon bytes,
-400 gold and forging accumulator 20000. Its generated SAV SHA-256 is
-`64a968a69ce363da71c4c2e1e771453d4c80c8f4dff4b90f986f933d8c71926d`;
-the [manifest](tests/fixtures/soul-forge/manifest.json) records both evidence
-histories. The original committed fixture pair remains unchanged.
-
-Other maps, bosses, invisibility/blinking rules, every accessory, multiplayer
-and physical hardware are not fully accepted. See [HP evidence](docs/emulator-testing.md),
-[soul forging](docs/soul-forging-plan.md) and [second accessory](docs/soul-accessory.md).
+Specified emulator routes passed HP-bar, successful/refused/canceled forging,
+native equipment/effect and native-save/fresh-process battery-load checks.
+Rare forge inputs are explicitly controlled test items. Other weapon bytes,
+gold and the forging accumulator remain unchanged. See [forging](docs/soul-forging-plan.md),
+[accessories](docs/soul-accessory.md) and [HP evidence](docs/emulator-testing.md).
 
 ## Independent warehouse browser
 
-Candidate 05 ROM SHA-256:
-`1bd3e33939d7c1d6df653cb3f88dbd531ef693d355ad746b90e91de61550e364`.
+In the bank, use **L / R** to browse created characters and their unlocked pages.
+Use native **A** pickup/placement and **B** cancel/exit controls.
 
-Each character retains its own native bank. L/R browses created owners and
-unlocked pages; missing or invalid characters are unavailable. The design
-preserves the native 64 KiB battery layout and writes only a foreign owner's
-bank/checksum fields, preserving personal progress. A compact character-owned
-context and lazy dirty caches avoid per-frame Flash reads. **An original-format two-character SAV passed fresh cold boot, native UI
-transfers, ordinary save and separate battery-only cold loads of both roles.**
-Only a controlled NPC callback and position setup were used to reach the full
-native bank UI; transfers and saving used real buttons. Unrelated foreign
-character bytes and sectors stayed identical. See [storage](docs/warehouse-browser.md)
-and [native UI](docs/warehouse-browser-ui-analysis.md).
+- The small face and number **1–8** in the gap identify the bank owner. The original right-hand numbers **1–5** always identify that owner's pages.
+- A bag-held item may cross owners for deposit. Put down or cancel a bank-held item before crossing owners; L/R then cycles only its source owner's pages.
+- Missing/invalid characters are unavailable. Page purchases are allowed for the active character only, never a foreign owner.
+- The native 64 KiB battery layout and personal progress remain intact. Foreign writes change only bank/checksum fields; changes remain in RAM until ordinary saving. There are no per-frame Flash reads.
 
-## Build
+**Avatar build 08 passed exact-candidate emulator acceptance:** original-format
+two-character cold loading, avatar/owner switching, 1–5 pages, held-item rules,
+cross-owner transfers, ordinary saving and independent battery-only cold loads
+of both roles. Unrelated foreign character data remains unchanged. Two
+independent builds produced byte-identical ROM, payload and BPS outputs. Tests use a controlled NPC
+callback to enter the full native bank UI; subsequent transfers and saves use
+actual buttons. They do not establish a natural walking-route acceptance.
+[Storage/compatibility](docs/warehouse-browser.md) · [UI/controls](docs/warehouse-browser-ui-analysis.md)
+· [Avatar resources](docs/warehouse-avatar.md)
+
+Actual gameplay captures from the accepted avatar build:
+
+![Character 1 warehouse](docs/screenshots/warehouse-owner-1.png)
+
+![Character 2 warehouse](docs/screenshots/warehouse-owner-2.png)
+
+![Five-page warehouse layout](docs/screenshots/warehouse-five-pages.png)
+
+All published captures must belong to the same accepted ROM. See the
+[capture provenance](docs/screenshots/README.md).
+
+## Build and versions
 
 Requirements: Python 3, ARM-capable Clang and `arm-none-eabi-` GNU binutils.
-Keep explicit ROM inputs and generated outputs outside this project. Output
-directories must not exist.
+Keep ROMs and outputs outside the project. Output directories must not exist.
 
 ```sh
-python3 tools/build.py --mode patch \
-  --rom /path/to/fixed-sc.gba \
+python3 tools/build.py --mode patch --rom /path/to/fixed-sc.gba \
   --profile config/profiles/pgcg-suni007-sc-enhancements.json \
   --output-dir /path/to/new-gear-build
 
-python3 tools/build.py --mode patch \
-  --rom /path/to/fixed-sc.gba \
+python3 tools/build.py --mode patch --rom /path/to/fixed-sc.gba \
   --profile config/profiles/pgcg-suni007-sc-warehouse-browser.json \
   --output-dir /path/to/new-browser-build
 
 python3 -B -m unittest discover -s tests -v
-python3 -B tools/generate_healthbar_tiles.py --check
 ```
 
-The builder authenticates the input hash, reserved fill, original hook bytes,
-write bounds and BPS replay. Baseline mode is byte-identical. Native functions
-use typed ASM/BX bridges on ARM7TDMI. Outputs include ROM, BPS, ELF, disassembly
-and provenance reports.
+The builder checks the input hash, original hook bytes, write bounds and BPS
+replay. Baseline mode is byte-identical. Recorded SHA-256 identities:
 
-Retain the [structure analysis](docs/rom-structure.md),
-[repair instruction audit](docs/repair-edition-diff.md),
-[resource-control analysis](docs/repair-resource-analysis.md),
-[pipeline](docs/patch-build-plan.md) and [feature status](docs/feature-requests.md).
+| Version | SHA-256 |
+| --- | --- |
+| Original repair input, 32 MiB / AU2J | `45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989` |
+| GEAR03 | `5812113d179fb1fd858ff30273a227249bf8fb2c64f4cb43eabb7b641f67200e` |
+| Warehouse avatar 08 | `3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f` |
 
-No ROMs, extracted resources/fonts/text, captures, emulator states, RAM dumps
-or built patches belong in Git or source archives. The owner explicitly
-authorized generated test battery fixtures only under
-[`tests/fixtures/soul-forge/`](tests/fixtures/soul-forge/README.md) and
-[`tests/fixtures/soul-accessory/`](tests/fixtures/soul-accessory/README.md) and
-[`tests/fixtures/warehouse-browser/`](tests/fixtures/warehouse-browser/README.md), with
-provenance, controlled inputs and exact hashes. They contain no existing user
-progress; preserve originals and test copies. Emulator persistence does not
-establish physical cartridge or multiplayer acceptance.
+The 51 host tests cover construction, resource bounds, item and bank policies.
+Avatar preparation additionally checks all 9 classes × 16 colors against the
+actual ROM: 144 combinations. These checks do not establish rendered gameplay,
+battery persistence or hardware acceptance. Other maps, bosses, every equipment
+combination, multiplayer and physical cartridges are not fully validated.
 
-The bank sidebar numbers are pages of the selected owner, not character slots.
-The footer `2 Pam 1/2` identifies character 2, name Pam, page 1 of 2 unlocked
-pages. A gray sidebar number may simply be unselected.
+## Research and resource boundaries
+
+[ROM structure](docs/rom-structure.md) · [Repair differences](docs/repair-edition-diff.md)
+· [Resource control flow](docs/repair-resource-analysis.md) · [Build pipeline](docs/patch-build-plan.md)
+· [Feature/evidence status](docs/feature-requests.md)
+
+No ROMs, extracted text/fonts/tiles, font atlases, emulator states, RAM dumps,
+arbitrary captures or built patches belong in Git or source archives. The
+owner explicitly authorized two narrow exceptions:
+
+- Generated test batteries only under `tests/fixtures/soul-forge/`, `soul-accessory/` and `warehouse-browser/`, with manifests. They contain no existing user progress; test copies and preserve originals.
+- The three selected real README screenshots listed under `docs/screenshots/`, with provenance. This does not authorize other captured game content or resource assets.
+
+The original PGCG translation retains separate comparison profiles. Historical
+candidates, original test batteries and their evidence remain distinct.
+Emulator save/cold-load success does not establish cartridge or multiplayer support.

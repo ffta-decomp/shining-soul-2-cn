@@ -8,11 +8,12 @@
 #define ITEMS_BYTES 0x4B0u
 #define TAIL_BYTES 0x200u
 #define FAILURE 0xFFFFu
-#define CONTEXT_MAGIC 0x57425231u
+#define CONTEXT_MAGIC 0x57425232u
 
 struct Owner {
     u32 primary_crc, associated_crc;
     u16 name[8];
+    u16 character_class, appearance;
     u16 pages;
     u8 known, valid;
     u8 *dirty;
@@ -22,10 +23,16 @@ struct Browser {
     u32 active, selected;
     u32 open;
     u32 ui_state;
-    u16 caption[32];
+    union { u16 caption[32]; u32 tiles[32]; } avatar;
+    u16 avatar_palette[16];
+    u32 palette_key;
+    u16 palette_lease, palette_selector;
+    u32 palette_owner;
     struct Owner owners[8];
 };
 _Static_assert(sizeof(struct Browser) <= TAIL_BYTES, "bounded character-owned tail");
+_Static_assert(__builtin_offsetof(struct Browser, avatar) % 4u == 0u, "tile queue source alignment");
+_Static_assert(__builtin_offsetof(struct Browser, avatar_palette) % 4u == 0u, "palette queue source alignment");
 
 static void copy_bytes(void *destination, const void *source, u32 bytes)
 {
@@ -157,6 +164,7 @@ void WarehouseBrowserReset(void)
     struct Browser *ctx = context();
     u32 n;
     if(!ctx || ctx->magic != CONTEXT_MAGIC) return;
+    WarehouseBrowserAvatarRelease();
     for(n=0;n<8u;++n) if(ctx->owners[n].dirty) WarehouseBrowserNativeFree(ctx->owners[n].dirty);
     fill_bytes(ctx,0,TAIL_BYTES);
 }
@@ -176,6 +184,8 @@ u32 WarehouseBrowserOpen(void *manager)
     if(ctx->active!=slot) return 0;
     ctx->selected=slot; ctx->open=1;
     ctx->owners[slot].known=ctx->owners[slot].valid=1;
+    ctx->owners[slot].character_class=read16(save+0x10u);
+    ctx->owners[slot].appearance=read16(save+0x12u);
     ctx->owners[slot].pages=read16(save+PAGE_OFFSET);
     copy_bytes(ctx->owners[slot].name,save,16);
     copy_bytes(m+0x104u,save+STASH_OFFSET,ITEMS_BYTES);
@@ -187,7 +197,7 @@ u32 WarehouseBrowserReady(void *manager)
     struct Browser *ctx=context();
     return ctx && ctx->magic==CONTEXT_MAGIC && ctx->open && manager && read32(manager)==4u;
 }
-u16 *WarehouseBrowserCaption(void) { struct Browser *c=context(); return c && c->magic==CONTEXT_MAGIC ? c->caption : (u16 *)0; }
+u16 *WarehouseBrowserCaption(void) { struct Browser *c=context(); return c && c->magic==CONTEXT_MAGIC ? c->avatar.caption : (u16 *)0; }
 u32 *WarehouseBrowserUiState(void) { struct Browser *c=context(); return c && c->magic==CONTEXT_MAGIC ? &c->ui_state : (u32 *)0; }
 u32 WarehouseBrowserOwner(void) { struct Browser *c=context(); return c && c->magic==CONTEXT_MAGIC ? c->selected : 8u; }
 u32 WarehouseBrowserCurrentSlot(void) { struct Browser *c=context(); return c && c->magic==CONTEXT_MAGIC ? c->active : 8u; }
@@ -258,8 +268,11 @@ u32 WarehouseBrowserSelect(void *manager,u32 slot)
         owner->primary_crc=crc32(a,CHARACTER_BYTES,0,0);
         owner->associated_crc=crc32(b,ASSOCIATED_BYTES,0,0);
         copy_bytes(owner->name,a,16);
+        owner->character_class=read16(a+0x10u);
+        owner->appearance=read16(a+0x12u);
         items=a+STASH_OFFSET;
     }
+    WarehouseBrowserAvatarRelease();
     flush_window(ctx,m);
     copy_bytes(m+0x104u,items,ITEMS_BYTES);
     ctx->selected=slot;
@@ -273,6 +286,7 @@ void WarehouseBrowserClose(void *manager)
 {
     struct Browser *ctx=context(); u8 *m=manager;
     if(!WarehouseBrowserReady(manager)) return;
+    WarehouseBrowserAvatarRelease();
     flush_window(ctx,m);
     copy_bytes(m+0x104u,character()+STASH_OFFSET,ITEMS_BYTES);
     write32(m+0x48u,read16(character()+PAGE_OFFSET));
@@ -324,4 +338,80 @@ u32 WarehouseBrowserLoad(u32 slot)
     WarehouseBrowserReset();
     copy_bytes(save,a,CHARACTER_BYTES); copy_bytes(state,b,ASSOCIATED_BYTES); result=1;
 done: release_pair(a,b); return result;
+}
+
+/* Palette leases require both native enemy and object registries
+ * to return the same physical OBJ bank4..6.
+ * A ROM palette pointer is a distinct key from native u16 enemy species IDs.
+ * Upload remains the frame renderer's responsibility after collision checks.
+ */
+u32 WarehouseBrowserClass(void)
+{
+    struct Browser *c=context();
+    if(!c || c->magic!=CONTEXT_MAGIC || c->selected>=8u) return 0xFFFFu;
+    return c->selected==c->active ? read16(character()+0x10u) : c->owners[c->selected].character_class;
+}
+u32 WarehouseBrowserAppearance(void)
+{
+    struct Browser *c=context();
+    if(!c || c->magic!=CONTEXT_MAGIC || c->selected>=8u) return 0xFFFFu;
+    return c->selected==c->active ? read16(character()+0x12u) : c->owners[c->selected].appearance;
+}
+u8 *WarehouseBrowserAvatarTiles(void)
+{
+    struct Browser *c=context();
+    return c && c->magic==CONTEXT_MAGIC ? (u8 *)c->avatar.tiles : (u8 *)0;
+}
+u16 *WarehouseBrowserAvatarPalette(void)
+{
+    struct Browser *c=context();
+    return c && c->magic==CONTEXT_MAGIC ? c->avatar_palette : (u16 *)0;
+}
+static u32 palette_registry_current(const struct Browser *c,u32 objects)
+{
+    if(c->palette_lease<4u || c->palette_lease>6u) return 0;
+#ifdef WAREHOUSE_BROWSER_HOST_TEST
+    return WarehouseBrowserHostPaletteMatches(c->palette_lease,c->palette_key,c->palette_selector,objects);
+#else
+    {
+        u32 index=c->palette_lease-4u;
+        volatile u32 *record=(volatile u32 *)((objects ? 0x03005DC0u : 0x030057C0u)+index*12u);
+        u32 mask=*(volatile u32 *)(objects ? 0x03005DBCu : 0x030057B8u);
+        return (mask & (1u<<index)) &&
+               record[0]==c->palette_key && record[1]==c->palette_selector && record[2];
+    }
+#endif
+}
+void WarehouseBrowserAvatarRelease(void)
+{
+    struct Browser *c=context();
+    if(!c || c->magic!=CONTEXT_MAGIC) return;
+    if(palette_registry_current(c,0u))
+        WarehouseBrowserNativePaletteRelease(c->palette_lease);
+    if(palette_registry_current(c,1u))
+        WarehouseBrowserNativeObjectPaletteRelease(c->palette_lease);
+    c->palette_lease=0xFFFFu; c->palette_key=0;
+    c->palette_selector=0; c->palette_owner=8u;
+}
+u32 WarehouseBrowserAvatarAcquire(u32 key,u16 selector)
+{
+    struct Browser *c=context(); u16 lease,object_lease;
+    if(!c || c->magic!=CONTEXT_MAGIC || !c->open ||
+       (key&3u) || key<0x08000000u || key>0x09FFFFE0u) return 0xFFFFu;
+    if(palette_registry_current(c,0u) && palette_registry_current(c,1u) && c->palette_key==key &&
+       c->palette_selector==selector && c->palette_owner==c->selected) return c->palette_lease;
+    WarehouseBrowserAvatarRelease();
+    /* Both independent native registries map their handles to OBJ banks4..6.
+     * Lease both so neither domain can allocate our bank behind the other.
+     * Different selected banks are a conservative failure, never forced. */
+    object_lease=WarehouseBrowserNativeObjectPaletteAcquire(key,selector);
+    lease=WarehouseBrowserNativePaletteAcquire(key,selector);
+    if(lease<4u || lease>6u || object_lease!=lease) {
+        if(lease>=4u && lease<=6u) WarehouseBrowserNativePaletteRelease(lease);
+        if(object_lease>=4u && object_lease<=6u) WarehouseBrowserNativeObjectPaletteRelease(object_lease);
+        return 0xFFFFu;
+    }
+    c->palette_key=key; c->palette_selector=selector;
+    c->palette_owner=c->selected; c->palette_lease=lease;
+    return lease;
 }

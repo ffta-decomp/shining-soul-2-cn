@@ -32,9 +32,9 @@ u32 WarehouseBrowserPrepareMutation(void *m) { assert(m == manager.bytes); ++mut
 const u16 *WarehouseBrowserName(void) { return name; }
 u16 *WarehouseBrowserCaption(void) { return caption; }
 u32 *WarehouseBrowserUiState(void) { return &ui; }
-void WarehouseBrowserUiNativeRows(u32 first, u32 count) { assert(first == 18 && count == 2); ++rows; }
+void WarehouseBrowserUiNativeRows(u32 first, u32 count) { assert(first == 14 && count == 2); ++rows; }
 void WarehouseBrowserUiNativePrint(const u16 *p, u32 x, u32 y) {
-    assert(p == caption && x == 1 && y == 18); ++prints;
+    assert(p == caption && x == 28 && y == 14); ++prints;
 }
 static void reset(void) {
     memset(&manager,0,sizeof(manager)); memset((void *)WarehouseBrowserUiHostInput,0,sizeof(WarehouseBrowserUiHostInput));
@@ -44,7 +44,6 @@ static void reset(void) {
     selects=mutations=prints=rows=ui=0; allow_mutation=1;
 }
 int main(void) {
-    unsigned i;
     reset(); WarehouseBrowserUiHostInput[0]=0x100;
     WarehouseBrowserUiBeforeInput(manager.bytes);
     assert(owner==0 && *field(0x44)==1 && selects==0 && !WarehouseBrowserUiHostInput[0]);
@@ -78,20 +77,6 @@ int main(void) {
     /* Detail/split overlays never change pages or draw an owner caption. */
     reset(); *field(0x18)=20; WarehouseBrowserUiHostInput[0]=0x300;
     WarehouseBrowserUiBeforeInput(manager.bytes); assert(!selects && !*field(0x44));
-    ui=60; WarehouseBrowserUiDrawPost(manager.bytes); assert(!prints);
-    /* Caption is persistent native data, bounded to 14 glyphs, and touches
-       only the two native footer map rows. */
-    reset(); ui=60;
-    for(i=0;i<1024;++i) WarehouseBrowserUiHostHudMap[i]=0x1234;
-    WarehouseBrowserUiDrawPost(manager.bytes);
-    assert(prints==1 && rows==1 && caption[0]==0xF0 && caption[1]==0xFF);
-    assert(caption[2]==0xB1 && caption[6]==0xFF && caption[7]==0xF0 && caption[8]==0xA2 && caption[9]==0xF1 && caption[10]==0xFFFD);
-    for(i=0;i<1024;++i) assert(WarehouseBrowserUiHostHudMap[i] == (i>=576 && i<640 ? 0 : 0x1234));
-    WarehouseBrowserUiHostInput[1]=0x10; WarehouseBrowserUiBeforeInput(manager.bytes);
-    WarehouseBrowserUiDrawPost(manager.bytes); assert(prints==1);
-    /* Native nonempty-cell description resumes after the toast expires. */
-    reset(); *(u16 *)(manager.bytes+0x104)=6; ui=0x100;
-    WarehouseBrowserUiDrawPost(manager.bytes); assert(!prints && *(u16 *)(manager.bytes+0x6A)==100);
     reset(); *field(0)=3; WarehouseBrowserUiHostInput[0]=0x100;
     WarehouseBrowserUiBeforeInput(manager.bytes); assert(WarehouseBrowserUiHostInput[0]==0x100 && !selects);
     return 0;

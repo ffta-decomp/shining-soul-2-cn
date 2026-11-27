@@ -116,3 +116,12 @@ WarehouseBrowserCharacterBridge:
 .Lcharacter_continue:
     .word 0x0801321D
 .size WarehouseBrowserCharacterBridge,.-WarehouseBrowserCharacterBridge
+
+/* Registry lease only; upload shadow after post-frame collision/budget checks. */
+NATIVE_THUMB WarehouseBrowserNativePaletteAcquire, 0x08016845
+NATIVE_THUMB WarehouseBrowserNativePaletteRelease, 0x0801690D
+NATIVE_THUMB WarehouseBrowserNativeLoadPalette, 0x08000AF1
+NATIVE_THUMB WarehouseBrowserNativeQueueCopy, 0x08001349
+
+NATIVE_THUMB WarehouseBrowserNativeObjectPaletteAcquire, 0x0802844D
+NATIVE_THUMB WarehouseBrowserNativeObjectPaletteRelease, 0x08028521

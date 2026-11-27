@@ -4,9 +4,6 @@
 
 void WarehouseBrowserUiBeforeInput(void *manager);
 void WarehouseBrowserUiAfterInput(void *manager);
-void WarehouseBrowserUiDrawPost(void *manager);
-void WarehouseBrowserUiNativeRows(u32 first, u32 count);
-void WarehouseBrowserUiNativePrint(const u16 *name, u32 tile_x, u32 tile_y);
 
 #ifdef WAREHOUSE_BROWSER_UI_HOST_TEST
 extern void *WarehouseBrowserUiHostManager;

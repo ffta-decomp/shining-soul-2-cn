@@ -29,7 +29,7 @@ class BrowserTests(unittest.TestCase):
     def put(self,p,off,data): C.memmove(C.addressof(p.contents)+off,bytes(data),len(data))
     def get(self,p,off,size): return C.string_at(C.addressof(p.contents)+off,size)
     def setUp(self):
-        self.lib.FixtureReset(); self.flash=self.lib.FixtureFlash(); self.char=self.lib.FixtureCharacter()
+        self.lib.FixtureReset(); self.lib.FixturePaletteReset(); self.flash=self.lib.FixtureFlash(); self.char=self.lib.FixtureCharacter()
         self.manager=(C.c_ubyte*0x624)(); self.m=C.cast(self.manager,C.POINTER(C.c_ubyte))
         self.put(self.m,0,struct.pack('<I',4)); self.put(self.m,0x1C,struct.pack('<I',22))
         self.native_pair(0,item(2,11),1,0x11)
@@ -41,6 +41,7 @@ class BrowserTests(unittest.TestCase):
     def native_pair(self,n,items,pages,personal):
         a=bytearray((i*7+personal)&255 for i in range(0x1000))
         a[0:16]=struct.pack('<8H',0x41+n,*([0xFFFD]*7))
+        struct.pack_into('<HH',a,0x10,n+2,n+3)
         struct.pack_into('<H',a,0x14,n); struct.pack_into('<H',a,0x72,pages)
         a[0x2E8:0x798]=items+bytes(0x4B0-len(items)); a[0xCAC:0xCAD]=checksum(a[:0xCAC])
         b=bytearray((i*3+personal)&255 for i in range(0x1000)); b[0x51C:0x51D]=checksum(b[:0x51C])
@@ -128,6 +129,82 @@ class BrowserTests(unittest.TestCase):
         self.put(self.char,0x14,struct.pack('<H',7))
         self.open(); self.assertEqual(self.lib.WarehouseBrowserCurrentSlot(),7)
         self.assertEqual(self.lib.WarehouseBrowserCreatedMask(),1<<7)
+    def test_avatar_metadata_is_cached_and_palette_lease_has_owned_lifetime(self):
+        self.open()
+        self.assertEqual(self.lib.WarehouseBrowserClass(),2)
+        self.assertEqual(self.lib.WarehouseBrowserAppearance(),3)
+        self.select(1)
+        self.assertEqual(self.lib.WarehouseBrowserClass(),3)
+        self.assertEqual(self.lib.WarehouseBrowserAppearance(),4)
+        reads=self.lib.FixtureReads()
+        for _ in range(60):
+            self.lib.WarehouseBrowserClass(); self.lib.WarehouseBrowserAppearance()
+        self.assertEqual(self.lib.FixtureReads(),reads)
+        self.lib.FixturePaletteSeed(4,17,0,1)
+        self.lib.FixturePaletteSeed(5,29,1,2)
+        self.lib.FixtureObjectPaletteSeed(4,88,0,1)
+        self.lib.FixtureObjectPaletteSeed(5,89,0,1)
+        self.assertEqual(self.lib.WarehouseBrowserAvatarAcquire(0x08012340,2),6)
+        for _ in range(60):
+            self.assertEqual(self.lib.WarehouseBrowserAvatarAcquire(0x08012340,2),6)
+        self.assertEqual(self.lib.FixturePaletteAcquires(),1)
+        self.assertEqual(self.lib.FixturePaletteRefs(6),1)
+        self.assertEqual(self.lib.FixtureReads(),reads)
+        self.select(0)
+        self.assertEqual(self.lib.FixturePaletteReleases(),1)
+        self.assertEqual(self.lib.FixturePaletteRefs(6),0)
+        self.assertEqual(self.lib.FixtureObjectPaletteRefs(6),0)
+        self.assertEqual(self.lib.FixturePaletteRefs(4),1)
+        self.assertEqual(self.lib.FixturePaletteRefs(5),2)
+        self.assertEqual(self.lib.WarehouseBrowserAvatarAcquire(0x08012340,0),6)
+        self.lib.WarehouseBrowserClose(self.m)
+        self.assertEqual(self.lib.FixturePaletteRefs(6),0)
+
+    def test_avatar_palette_exhaustion_reset_and_successful_load_release(self):
+        self.open()
+        for handle in range(4,7): self.lib.FixturePaletteSeed(handle,handle,0,1)
+        self.assertEqual(self.lib.WarehouseBrowserAvatarAcquire(0x08012340,0),0xFFFF)
+        self.assertEqual(self.lib.WarehouseBrowserAvatarAcquire(0x02012340,0),0xFFFF)
+        self.assertEqual(self.lib.FixturePaletteReleases(),0)
+        self.lib.FixturePaletteReset()
+        self.lib.FixtureObjectPaletteSeed(5,100,2,2)
+        self.lib.FixtureObjectPaletteSeed(6,100,0,4)
+        self.assertEqual(self.lib.WarehouseBrowserAvatarAcquire(0x08012340,0),4)
+        self.assertEqual(self.lib.WarehouseBrowserLoad(0),1)
+        self.assertEqual(self.lib.FixturePaletteRefs(4),0)
+        self.open()
+        self.assertEqual(self.lib.WarehouseBrowserAvatarAcquire(0x08012340,0),4)
+        self.lib.WarehouseBrowserReset()
+        self.assertEqual(self.lib.FixturePaletteRefs(4),0)
+        self.assertEqual(self.lib.FixturePaletteReleases(),2)
+
+    def test_avatar_release_never_decrements_reassigned_native_slot(self):
+        self.open()
+        self.lib.FixtureObjectPaletteSeed(5,100,2,2)
+        self.lib.FixtureObjectPaletteSeed(6,100,0,4)
+        self.assertEqual(self.lib.WarehouseBrowserAvatarAcquire(0x08012340,0),4)
+        # A native scene reset can clear/reassign a slot; our stale local
+        # handle must neither claim nor release its replacement owner.
+        self.lib.FixturePaletteSeed(4,77,2,3)
+        self.lib.WarehouseBrowserClose(self.m)
+        self.assertEqual(self.lib.FixturePaletteRefs(4),3)
+        self.assertEqual(self.lib.FixturePaletteReleases(),0)
+        self.assertEqual(self.lib.FixtureObjectPaletteRefs(4),0)
+        self.assertEqual(self.lib.FixtureObjectPaletteRefs(5),2)
+        self.assertEqual(self.lib.FixtureObjectPaletteRefs(6),4)
+
+    def test_dual_palette_mismatched_or_exhausted_leases_unwind_both(self):
+        self.open()
+        # Both registries empty: object prefers6, enemy prefers4, so reject
+        # conservatively and return both references rather than claiming either.
+        self.assertEqual(self.lib.WarehouseBrowserAvatarAcquire(0x08012340,0),0xFFFF)
+        self.assertEqual(self.lib.FixturePaletteRefs(4),0)
+        self.assertEqual(self.lib.FixtureObjectPaletteRefs(6),0)
+        for h in range(4,7): self.lib.FixtureObjectPaletteSeed(h,100+h,0,2)
+        self.assertEqual(self.lib.WarehouseBrowserAvatarAcquire(0x08012340,0),0xFFFF)
+        self.assertEqual(self.lib.FixturePaletteRefs(4),0)
+        self.assertTrue(all(self.lib.FixtureObjectPaletteRefs(h)==2 for h in range(4,7)))
+
     def test_save_failure_keeps_pending_and_full_verify_address_checked(self):
         self.open(); self.select(1); self.lib.WarehouseBrowserPrepareMutation(self.m)
         self.put(self.m,0x104,item(2,91)); self.lib.WarehouseBrowserClose(self.m)

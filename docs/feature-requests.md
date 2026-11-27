@@ -44,8 +44,8 @@ outside completed acceptance.
 
 ## Independent personal-warehouse browser: accepted two-role runtime fixture
 
-Candidate 05 ROM SHA-256:
-`1bd3e33939d7c1d6df653cb3f88dbd531ef693d355ad746b90e91de61550e364`.
+Current avatar candidate 08 ROM SHA-256:
+`3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f`.
 
 The current owner-selected design retains each created character's personal
 bank in the existing 64 KiB SAV. The bank UI browses owners and unlocked pages
@@ -58,13 +58,14 @@ This supersedes the experimental canonical shared-warehouse format; those
 experiments are historical evidence, not the final storage architecture. The
 browser is a separate baseline patch and includes no GEAR features.
 
-Build/BPS replay, host tests and native bridge review pass for 05. The exact
+Build/BPS replay, host tests and native bridge review pass for 08. The exact
 candidate passed a state-free original-format battery boot, complete native
 bank UI, A-to-B deposit and B-to-A withdrawal, ordinary save, and separate
 fresh-core battery-only cold loads of both characters. An explicitly controlled
 NPC callback/position fixture reached the bank; this is not natural town
-navigation acceptance. Side-page numbers belong to the selected owner; the
-footer `2 Pam 1/2` identifies character 2 and page 1 of 2. Uncreated slots were
+navigation acceptance. Side-page numbers belong to the selected owner. The cropped half-face and
+small number in the passage identify the selected character; the old footer
+name toast was removed. Uncreated slots were
 skipped. Unrelated foreign bytes and other sectors remained identical.
 See [storage](warehouse-browser.md), [UI](warehouse-browser-ui-analysis.md) and
 [authorized fixture](../tests/fixtures/warehouse-browser/manifest.json).
@@ -77,4 +78,7 @@ The owner explicitly authorized generated test battery fixtures under
 pin controlled item creation, exact ROM/SAV hashes, native save commands and
 fresh-process verification. No existing user's progress was copied. This
 exception does not authorize committing arbitrary saves, emulator states,
-ROMs, extracted resources or screenshots. Use fixture copies for tests.
+ROMs or extracted resources. The owner separately requested curated final
+README screenshots; only the three captures listed in
+[their manifest](screenshots/manifest.json) are included. Other captures,
+font atlases, states and RAM dumps stay external. Use fixture copies for tests.

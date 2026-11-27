@@ -1,90 +1,76 @@
-# 光明之魂 2：C 补丁与 ROM 研究
+# 光明之魂 2：简体版补丁
 
-当前有两个独立补丁，均以 **PGCG + suni007 简体修复版**为输入。
+提供两个独立功能补丁，均使用 **PGCG + suni007 简体修复版**作为输入。
+**二选一直接构建，不可互相叠加。** 仓库浏览器保留各角色自己的仓库，不合并存档。
 
-| 补丁 | 内容 | 验证状态 |
-| --- | --- | --- |
-| GEAR03 | 怪物血条、魂强化武器、魂装备位改第二饰品位 | 已完成指定模拟器路线、原生装备与存档冷启动验证；具体边界见下文 |
-| 仓库浏览器 05 | 浏览同一 SAV 内已创建角色各自的仓库 | 旧 SAV 冷启动、原生 UI 跨角色存取、保存及双方新进程冷读通过 |
+## GEAR03：血条、魂强化和双饰品
 
-**两个补丁都直接应用于原始修复版，不可互相叠加。** 仓库浏览器不包含 GEAR 功能，
-也不采用此前实验性的“全局合并仓库”存档格式。原版 PGCG 简体另有对照配置。
+- 怪物头顶显示血条，随原生 HP 变化。
+- 打造台第一格放武器，第二格留空，第三格放魂；确认后消耗魂，武器 `+N` 增加魂的等级。上限 20，超限或取消不会消耗物品，不收额外金币。
+- 原魂装备位改为第二饰品位，两个饰品同时生效；魂召唤及其 HUD 量表关闭。已有装备魂可取回背包，用于强化。
 
-输入 ROM 为 32 MiB、`AU2J`，SHA-256：
-`45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989`。
-
-## 已验证的 GEAR03
-
-候选 ROM SHA-256：
-`5812113d179fb1fd858ff30273a227249bf8fb2c64f4cb43eabb7b641f67200e`。
-
-- 血条：从冷启动进入首战，史莱姆 HP `60 → 50 → 40`，填充 `24 → 20 → 16` 像素；菜单、恢复场景和死亡路径已回放。
-- 魂强化：第一格武器、中间空、第三格魂，按魂等级增加 `+N`，上限 20，超限拒绝；已回放 `+3 + 二级魂 → +5`、无后缀升级、取消及无效输入。
-- 第二饰品：通过原生按键将两枚戒指分别装备到新旧槽位；原生属性追踪证明两者同时生效。游戏原生保存后，分别在新模拟器进程中仅载入 ROM 和电池 SAV，确认装备与双属性保留。
-- 背包魂栏复用原生 ACC 标签，魂激活及 HUD 魂量表关闭；旧魂记录可取回背包。
-
-魂强化提交到 Git 的前后测试 SAV，其原生保存／冷启动证据属于更早的 forge02 候选
-`52b0b90b3129f078010dc1a50b2db231247034a0445a64660d86aff609621a93`。
-GEAR03 现已另行完成强化结果的原生保存／新核心冷启动：显式载入对应电池 SAV，
-复用该候选已捕获的正向强化 CPU/RAM 场景，用原生按键收回武器并保存；
-新进程仅载入生成的 SAV，确认 `+5`、魂已消耗、其余 15 字节、400 金币及锻造累计值均保留。
-新 SAV SHA-256 为 `64a968a69ce363da71c4c2e1e771453d4c80c8f4dff4b90f986f933d8c71926d`，
-记录见[强化测试 manifest](tests/fixtures/soul-forge/manifest.json)。旧测试 SAV 保持原样。
-
-其他地图、Boss、隐身／闪烁规则、全部饰品、联机和实体硬件尚未全面验收。
-参见[血条验证](docs/emulator-testing.md)、[魂强化](docs/soul-forging-plan.md)、
-[第二饰品](docs/soul-accessory.md)。
+指定模拟器路线已通过：首战血条、强化成功／拒绝／取消、原生装备与双属性，以及原生保存后的新进程电池 SAV 冷读。强化稀有输入使用明确标记的受控测试物品；其余武器字节、金币和锻造累计值保持不变。
+详情见[魂强化](docs/soul-forging-plan.md)、[第二饰品](docs/soul-accessory.md)和[血条验证](docs/emulator-testing.md)。
 
 ## 独立仓库浏览器
 
-候选 05 ROM SHA-256：
-`1bd3e33939d7c1d6df653cb3f88dbd531ef693d355ad746b90e91de61550e364`。
+在银行界面用 **L / R** 浏览已创建角色及其解锁的仓库页，按原生 **A** 拿取／放入、**B** 取消或退出。
 
-每个角色保留自己的原生仓库；L/R 浏览已创建角色及其解锁页，未创建／无效角色不可用。
-右侧数字是当前角色的仓库分页；底部 `2 Pam 1/2` 表示角色 2 Pam 的第 1／2 页。
-灰色页码可能只是未选中，不代表第二个角色。
-设计保留原生 64 KiB SAV 布局，外角色只回写其仓库及原生校验，不覆盖个人进度。
-采用角色持有的紧凑上下文与按需脏缓存，逐帧操作不读取 Flash。
-已用原版生成的双角色旧 SAV 验证：A 存食物到 B 仓库、取回 B 草药，原生保存后双方分别在新进程仅加载电池 SAV，物品正确保留；外角色其他数据逐字节不变。
-测试通过受控 NPC 回调进入完整原生银行界面，后续存取和保存均为真实按键；不声称自然行走路线验收。
-参见[仓库设计](docs/warehouse-browser.md)和[原生 UI 分析](docs/warehouse-browser-ui-analysis.md)。
+- 中间间隙的小头像和数字 **1–8** 表示仓库所属角色；右侧原生数字 **1–5** 始终是该角色的分页。
+- 可以手持背包物品切换角色后存入。手持仓库物品时先放下或取消，再跨角色；此时 L/R 只在原角色的页内循环。
+- 未创建／无效角色不可用；只能扩容当前游玩角色的仓库，浏览其他角色时禁止购买新页。
+- 保留原生 64 KiB SAV 布局及个人进度。外角色只回写仓库与校验；普通保存前的更改保留在内存中，逐帧不读取 Flash。
 
-## 构建
+头像版 **08 已通过精确候选的模拟器验收**：旧双角色 SAV 冷启动、头像／编号切换、1–5 页、手持物品规则、跨角色存取、正常保存及双方独立电池冷读均通过；外角色其他数据不变。两次独立构建的 ROM、payload 和 BPS 逐字节一致。
+测试使用受控 NPC 回调进入完整原生银行界面，后续存取和保存使用真实按键，不声称自然行走路线验收。
+[存储与兼容性说明](docs/warehouse-browser.md) · [UI 与控制](docs/warehouse-browser-ui-analysis.md) · [头像资源](docs/warehouse-avatar.md)
 
-需要 Python 3、支持 ARM 的 Clang，以及 `arm-none-eabi-` GNU binutils。
-所有 ROM 和构建产物放在项目目录之外；输出目录必须尚不存在。
+以下为已验收头像版的实际游戏截图，右侧页码与所属角色分别显示：
+
+![角色 1 的仓库](docs/screenshots/warehouse-owner-1.png)
+
+![角色 2 的仓库](docs/screenshots/warehouse-owner-2.png)
+
+![五页仓库布局](docs/screenshots/warehouse-five-pages.png)
+
+截图须绑定最终通过验收的同一 ROM；具体来源见[截图记录](docs/screenshots/README.md)。
+
+## 构建与版本
+
+需要 Python 3、支持 ARM 的 Clang 和 `arm-none-eabi-` GNU binutils。ROM 与输出放在项目外，输出目录须尚不存在。
 
 ```sh
 # GEAR 功能包
-python3 tools/build.py --mode patch \
-  --rom /path/to/fixed-sc.gba \
+python3 tools/build.py --mode patch --rom /path/to/fixed-sc.gba \
   --profile config/profiles/pgcg-suni007-sc-enhancements.json \
   --output-dir /path/to/new-gear-build
 
-# 独立仓库浏览器：同样使用原始修复版输入
-python3 tools/build.py --mode patch \
-  --rom /path/to/fixed-sc.gba \
+# 独立仓库浏览器：同样从原始修复版构建
+python3 tools/build.py --mode patch --rom /path/to/fixed-sc.gba \
   --profile config/profiles/pgcg-suni007-sc-warehouse-browser.json \
   --output-dir /path/to/new-browser-build
 
 python3 -B -m unittest discover -s tests -v
-python3 -B tools/generate_healthbar_tiles.py --check
 ```
 
-构建输出修改后的 ROM、BPS、ELF、反汇编及溯源报告。`baseline` 模式逐字节保留输入。
-构建器验证完整输入哈希、注入区、hook 原始字节、写入范围及 BPS 回放。
-原生函数通过带正确指令集类型的 ASM/BX 桥调用。
+构建器检查输入哈希、原始 hook 字节、写入范围及 BPS 回放；`baseline` 模式逐字节保留输入。
+当前记录的 SHA-256：
 
-## 研究与资源边界
+| 版本 | SHA-256 |
+| --- | --- |
+| 原始修复版输入，32 MiB / AU2J | `45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989` |
+| GEAR03 | `5812113d179fb1fd858ff30273a227249bf8fb2c64f4cb43eabb7b641f67200e` |
+| 仓库头像版 08 | `3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f` |
 
-保留[初步结构分析](docs/rom-structure.md)、[修复版逐项差异](docs/repair-edition-diff.md)、
-[资源控制流改写](docs/repair-resource-analysis.md)、[构建流程](docs/patch-build-plan.md)、
-[功能状态](docs/feature-requests.md)及各功能的历史调查记录。
+51 项主机测试覆盖构建、资源边界、物品与仓库策略等；头像准备另核验了真实 ROM 的 9 职业 × 16 配色，共 144 组。这些检查不等于游戏画面、真实保存或硬件验收。其他地图、Boss、全部装备组合、联机及实体卡带仍未全面验证。
 
-ROM、提取的文字／字体／资源、截图、即时状态、内存转储和生成补丁不进入 Git 或源码包。
-用户明确授权的专用测试电池 SAV 是例外：仅限
-[`tests/fixtures/soul-forge/`](tests/fixtures/soul-forge/README.md) 和
-[`tests/fixtures/soul-accessory/`](tests/fixtures/soul-accessory/README.md) 和
-[`tests/fixtures/warehouse-browser/`](tests/fixtures/warehouse-browser/README.md)，
-随文件提供生成说明、受控输入、候选哈希及冷启动证据；它们不来自已有用户进度。
-测试应使用副本。模拟器原生保存与冷启动成功不等于实体卡带或联机验收。
+## 资料与资源边界
+
+[ROM 结构](docs/rom-structure.md) · [修复版逐项差异](docs/repair-edition-diff.md) · [资源控制流](docs/repair-resource-analysis.md) · [构建流程](docs/patch-build-plan.md) · [功能与证据状态](docs/feature-requests.md)
+
+ROM、提取的文字／字体／图块、字体图集、即时状态、内存转储、任意截图及生成补丁不进入 Git 或源码包。用户已明确授权两类有限例外：
+
+- 专用生成测试 SAV：仅限 `tests/fixtures/soul-forge/`、`soul-accessory/`、`warehouse-browser/`，随附 manifest；不来自已有用户进度，测试应使用副本。
+- README 使用的上述三张精选真实截图：仅限 `docs/screenshots/` 中列明的文件及来源记录；此授权不涵盖其他游戏资源或任意捕获。
+
+原版 PGCG 简体保留独立对照配置。历史候选、原始测试 SAV 及各自证据保持区分；模拟器保存／冷读成功不等于实体卡带或联机支持。

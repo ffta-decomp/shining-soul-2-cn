@@ -1,0 +1,25 @@
+{
+  "authorization": "Owner requested real feature screenshots in README after implementation and acceptance; these curated captures are the sole screenshot exception.",
+  "rom_sha256": "3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f",
+  "images": [
+    {
+      "path": "warehouse-owner-1.png",
+      "sha256": "db0b539b6d2bc95e9d6c4c38d5e242f12dfa744be731830fe802d970e2da2b44",
+      "source_capture": "browser08-avatar-a.png",
+      "fixture": "Own candidate-08 cold-generated bank state and matching input battery; native dialogue closed, owner A shown."
+    },
+    {
+      "path": "warehouse-owner-2.png",
+      "sha256": "4280d7f2a64a6e0028a7acca154c13bdf7eb345874a43a206a593933be7af7c9",
+      "source_capture": "browser08-final-caption.png",
+      "fixture": "Full candidate-08 fresh cold route with no input state; native owner switch to B."
+    },
+    {
+      "path": "warehouse-five-pages.png",
+      "sha256": "2f31878c95f2fc5ffef0dd70bdd76bc2cc6b646240c8a1954946bee576fa1647",
+      "source_capture": "browser08-capacity-5.png",
+      "fixture": "Own candidate-08 cold-generated state with matching input battery; current-character capacity set to five in isolated RAM, then native sidebar refresh. No save or original battery modification."
+    }
+  ],
+  "scope": "Original 240x160 emulator captures; controlled native NPC entry. No mockups, ROM assets, font atlases or RAM/state files."
+}

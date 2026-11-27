@@ -92,16 +92,15 @@ code with bit 15 set. Actual Alex codes are `00B1/00DC/00D5/00E8/FFFD`.
 Use bounded native name bytes from the persistent owner context and ensure a
 terminator; never pass arbitrary raw bytes as ASCII. It reuses native glyph
 resources and the existing rendering queue. No font or tile assets should be
-copied into source. Exact printing location and owner/page caption integration
-still need a concrete verified bank-screen capture. Preserve the
-native stat/item description line and existing active-character gold display.
+copied into source. These observations guided historical candidate 05.
+The current avatar revision preserves the native stat/item description line
+and existing active-character gold display.
 
-This document is read-only analysis and a proposed interface. No browser UI
-hooks are implemented here. Exact page/cursor behavior, failed slot reads,
-holding/canceling currency, menu close, reopening before save and native
-battery-only cold reload require the packaged candidate in the emulator.
+The preceding section records the original investigation. Implemented policy
+and exact-candidate runtime evidence follow below; host layout checks alone
+do not establish battery persistence or native gameplay acceptance.
 
-## Implemented UI policy
+## Historical candidate 05 UI policy
 
 `warehouse_browser_ui.c` uses the storage service API rather than owning a second
 cache. L/R enumerates each owner's unlocked pages and probes another slot only
@@ -165,3 +164,11 @@ deferred glyph upload to finish; an earlier five-frame capture still showed
 the previous item description and was rejected as caption evidence. Actual
 button deposits/withdrawals and ordinary save were followed by both-role
 fresh-core battery-only reloads; see the fixture manifest.
+
+## Avatar revision 08
+
+The footer toast and its `080836F8` draw hook have been removed. The selected
+owner is identified by a cropped half-face and small number in the narrow
+passage between the two inventories; native page/sidebar, descriptions and
+attributes retain their areas. See [resource, palette and frame ownership](warehouse-avatar.md).
+The sidebar numbers remain pages of the selected owner, not character slots.
