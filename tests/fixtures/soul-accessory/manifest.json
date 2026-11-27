@@ -1,0 +1,150 @@
+{
+  "schema": "ss2-second-accessory-native-battery-fixtures-v1",
+  "authorization": "Owner explicitly authorized these generated test battery fixtures in the private repository; no existing user save copied.",
+  "rom_sha256": "5812113d179fb1fd858ff30273a227249bf8fb2c64f4cb43eabb7b641f67200e",
+  "before": {
+    "sha256": "32bac66aae8c8e464068e72d37bb10ce0b076b9641ddb057280a585c8e899ad9",
+    "bytes": 65536,
+    "crc32": "67b8fcee",
+    "new_slot_kind": 0,
+    "original_ring_kind": 0,
+    "bag7_record": "06002900000000000000000000000000",
+    "bag8_record": "06002800000000000000000000000000"
+  },
+  "after": {
+    "sha256": "54cbdfa50a103c1bd0e009fa9cba8a5f2fba7d4b37aef6cc8d8ea634264a53f3",
+    "bytes": 65536,
+    "crc32": "51b54907",
+    "new_slot_record": "06002900000000000000000000000000",
+    "original_ring_record": "06002800000000000001000000000000",
+    "bag7_kind": 0,
+    "bag8_kind": 0
+  },
+  "controlled_fixture": {
+    "rare_items": true,
+    "no_user_save": true,
+    "source": "Naturally reached forge state, controlled synthetic weapon+3 and soulL2 fixture, then two rings spawned into empty bag7 and8.",
+    "source_injection_commands_sha256": "08ff54c67422ef5021bcd75e172f5e55de55bbd80e95cf704e8af6eae9ea38e8",
+    "ring41_level_definition": "New accessory kind6, definition41; effects14:+8 and2:+8",
+    "ring40_level_definition": "Original ring kind6, definition40; effects14:+5 and8:+40",
+    "only_game_buttons_equipped_both": true,
+    "placement_order": "Ring41 from bag7 to former Soul position; ring40 from bag8 to original ring position.",
+    "original_ring_active_byte9": 1,
+    "new_slot_active_bytes9_and10": 0
+  },
+  "native_save_and_cold_load": {
+    "before_native_writer": true,
+    "after_native_writer": true,
+    "fresh_process_each": true,
+    "no_cold_state_input": true,
+    "no_cold_ram_edits": true,
+    "input_batteries_preserved": true,
+    "driver": {
+      "sha256": "31deaea9d59488854da311a483a0c15ee63c66c582bd0b6ffb7ca04f7dc4f1e1",
+      "bytes": 789168,
+      "crc32": "ee1e25bb"
+    },
+    "core_library": {
+      "sha256": "903d068236feb9a747e205796dfb73fc58890383166fe00906f86f763f6d6ebb",
+      "bytes": 2147920,
+      "crc32": "38a0405d"
+    },
+    "before_writer_commands_sha256": "49ec65a592f1d4aefaa3f85030171b4f6cd0c3eefdf4cb6848f3ba21a6bef5b1",
+    "after_writer_commands_sha256": "e0487e9109b8b3cc7fb0da567c14ff26868d276aec1c86715f02966c2765ac5a",
+    "before_cold_commands_sha256": "2ed1490656031d75a9770ebe7495aa55fe179d3207687c47a3eecb845ea2373b",
+    "after_cold_commands_sha256": "b880d5fc235dc23428deb9f6d2aad2edcd086664ce35e19a5b8f7725c749dccf"
+  },
+  "cold_native_effect_trace": {
+    "before": {
+      "8": [],
+      "6": []
+    },
+    "after": {
+      "8": [
+        [
+          "0x2",
+          15,
+          23
+        ],
+        [
+          "0x14",
+          0,
+          40
+        ]
+      ],
+      "6": [
+        [
+          "0x0",
+          0,
+          13
+        ]
+      ]
+    }
+  },
+  "four_combination_trace": {
+    "none": {
+      "8": [],
+      "6": []
+    },
+    "old-only": {
+      "8": [
+        [
+          "0x14",
+          0,
+          40
+        ]
+      ],
+      "6": [
+        [
+          "0x0",
+          0,
+          5
+        ]
+      ]
+    },
+    "new-only": {
+      "8": [
+        [
+          "0x2",
+          15,
+          23
+        ]
+      ],
+      "6": [
+        [
+          "0x0",
+          0,
+          8
+        ]
+      ]
+    },
+    "both": {
+      "8": [
+        [
+          "0x2",
+          15,
+          23
+        ],
+        [
+          "0x14",
+          0,
+          40
+        ]
+      ],
+      "6": [
+        [
+          "0x0",
+          0,
+          13
+        ]
+      ]
+    }
+  },
+  "effect_trace_locations": {
+    "before_pc": "0x0801BB00",
+    "after_pc": "0x0801BB12",
+    "base_output_register": "r8",
+    "modifier_output_register": "r6"
+  },
+  "scope": "Native emulator inventory ownership, stat effects, native writer and new-process battery-only persistence. Not physical cartridge or multiplayer acceptance."
+}

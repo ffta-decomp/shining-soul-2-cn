@@ -101,3 +101,29 @@ The prototype borrows palette 8's observed green/dark colors without modifying
 palette RAM. It skips drawing if a scene replaces those colors. Other maps,
 bosses, actor invisibility/spawn blinking, physical cartridge behavior, battery
 reload and multiplayer are not accepted by these tests.
+
+## Battery persistence and controlled fixtures
+
+A `.ss1` RAM snapshot is not a battery image in this command driver. Every
+separate invocation that continues a saved fixture must explicitly pass the
+corresponding `--save-in` battery, even when it also loads a state. Otherwise
+Flash contents can revert while RAM appears correct. Input batteries are copied
+into an isolated backing store before reset; original files are never edited.
+
+Persistence acceptance uses the native in-game save command followed by a new
+emulator process loading only the exact candidate ROM and resulting battery.
+No state or memory writes are allowed during that cold-load check. Manifests
+record candidate/core/driver identities and distinguish setup injections, native
+button transactions, battery writers and cold readers. The authorized fixture
+index is [here](../tests/fixtures/README.md).
+
+The probe also exposes bounded `untilpc`, register substitution and `watchmem`
+commands for explicitly controlled investigations. A directly invoked native
+menu initializer is not evidence of natural NPC navigation or correct UI setup.
+Reports must identify that boundary and independently inspect final native
+frames before claiming visual acceptance.
+
+The warehouse browser increases the character heap allocation. Never load an
+unpatched-ROM memory snapshot into it as a compatibility test; start with an
+original-format battery in a fresh core. The runtime rejects undersized legacy
+character allocations before touching its appended context.

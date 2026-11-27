@@ -17,6 +17,7 @@ static struct mCore *core;
 static color_t pixels[240 * 160];
 static unsigned frames;
 static uint32_t watches[32];
+static unsigned watch_register[32], watch_bytes[32];
 static unsigned watch_count;
 
 static void quiet_log(struct mLogger *logger, int category, enum mLogLevel level,
@@ -49,8 +50,19 @@ static int advance(unsigned count, unsigned keys) {
             unsigned before = core->frameCounter(core);
             unsigned steps = 0;
             while (core->frameCounter(core) == before && steps < 1000000) {
-                for (unsigned j = 0; j < watch_count; ++j)
-                    if (pc() == watches[j]) regs();
+                for (unsigned j = 0; j < watch_count; ++j) {
+                    if (pc() != watches[j]) continue;
+                    regs();
+                    if (watch_bytes[j]) {
+                        struct ARMCore *cpu = core->cpu;
+                        uint32_t address = cpu->gprs[watch_register[j]];
+                        printf("memory frame=%u pc=%08x r%u=%08x bytes=", frames,
+                               pc(), watch_register[j], address);
+                        for (unsigned k = 0; k < watch_bytes[j]; ++k)
+                            printf("%02x", core->busRead8(core, address + k));
+                        putchar('\n');
+                    }
+                }
                 core->step(core);
                 ++steps;
             }
@@ -115,6 +127,25 @@ int main(int argc, char **argv) {
         if (!strcmp(op, "quit")) break;
         if (!strcmp(op, "run") && sscanf(line, "%*s %u %x", &a, &b) == 2) {
             if (!advance(a, b)) return 5;
+        } else if (!strcmp(op, "untilpc")) {
+            unsigned keys;
+            if (sscanf(line, "%*s %x %u %x", &a, &b, &keys) != 3 ||
+                !b || b > 32000000 || keys > 0x3ff) return 14;
+            core->setKeys(core, keys);
+            unsigned steps = 0, previous = core->frameCounter(core);
+            while (pc() != a && steps < b) {
+                core->step(core); ++steps;
+                unsigned now = core->frameCounter(core);
+                if (now != previous) { ++frames; previous = now; }
+            }
+            printf("untilpc target=%08x actual=%08x steps=%u\n", a, pc(), steps);
+            if (pc() != a) return 14;
+        } else if (!strcmp(op, "reg") && sscanf(line, "%*s %u %x", &a, &b) == 2) {
+            if (a > 14) return 14;
+            struct ARMCore *cpu = core->cpu;
+            printf("controlled-register pc=%08x r%u old=%08x new=%08x\n",
+                   pc(), a, cpu->gprs[a], b);
+            cpu->gprs[a] = b;
         } else if (!strcmp(op, "shot") && sscanf(line, "%*s %1599s", path) == 1) {
             if (!shot(path)) return 6;
         } else if (!strcmp(op, "dump") && sscanf(line, "%*s %x %x %1599s", &a, &b, path) == 3) {
@@ -148,7 +179,15 @@ int main(int argc, char **argv) {
             out->close(out);
         } else if (!strcmp(op, "watch") && sscanf(line, "%*s %x", &a) == 1) {
             if (watch_count == 32) return 11;
+            watch_bytes[watch_count] = 0;
             watches[watch_count++] = a;
+        } else if (!strcmp(op, "watchmem")) {
+            unsigned bytes;
+            if (sscanf(line, "%*s %x %u %x", &a, &b, &bytes) != 3 ||
+                watch_count == 32 || b > 14 || !bytes || bytes > 256) return 11;
+            watches[watch_count] = a;
+            watch_register[watch_count] = b;
+            watch_bytes[watch_count++] = bytes;
         } else if (!strcmp(op, "clear")) watch_count = 0;
         else if (!strcmp(op, "regs")) regs();
         else { fprintf(stderr, "invalid command: %s", line); return 12; }

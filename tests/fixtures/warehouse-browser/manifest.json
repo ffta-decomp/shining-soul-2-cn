@@ -1,0 +1,69 @@
+{
+  "format": "Original native Shining Soul II 64 KiB Flash, two paired character records; no shared journal or migration",
+  "before": {
+    "sha256": "deeeb21b2b576b0acd05a1e950181c96a762d5b9f110d50e3d178e70bf12fb8d",
+    "bytes": 65536,
+    "crc32": "5bc8593c"
+  },
+  "after": {
+    "sha256": "6436e5db9efcaa64398723d89287f765557ad53bce782d7c9b749e3dc343c985",
+    "bytes": 65536,
+    "crc32": "9433f5ce"
+  },
+  "input_rom_sha256": "45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989",
+  "patch_rom_sha256": "1bd3e33939d7c1d6df653cb3f88dbd531ef693d355ad746b90e91de61550e364",
+  "provenance": [
+    "Dedicated generated test characters, not an existing user save.",
+    "Role 0 default Warrior completed introduction; role 1 created through native empty-slot/class/name UI as Magic-user and completed introduction.",
+    "Both roles deposited their own native initial items through the bank UI. Role 1 currency stack was explicitly changed from 400 to 100000 in RAM; native bank purchase consumed 500 to unlock second page. No other item or save injection.",
+    "Before was written by the original fixed-SC ROM native Save, then both roles were verified in separate fresh cores from battery only.",
+    "Patched candidate05 cold-booted before in one continuous probe process, with no state input. A nearby NPC callback was changed to native bank callback080321FD and active-player position set near the NPC as recorded in commands. Actual A invoked the full native NPC/menu lifecycle. This is a controlled NPC fixture, not a natural town bank route.",
+    "Through actual buttons, active role0 deposited bag3 kind1/id6 into role1 stash1, and withdrew role1 stash0 herb into role0 bag4. Closed native bank and used ordinary native Save. Candidate05 output is byte-identical to candidate04, and after.sav matches both outputs.",
+    "After was read by each role in separate fresh cores using only exact patched ROM and battery, without state input or RAM/register changes."
+  ],
+  "expected": {
+    "role0": {
+      "warehouse_pages": 1,
+      "warehouse0_kind": 2,
+      "warehouse0_id": 413,
+      "bag3_kind": 0,
+      "bag4_kind": 1,
+      "bag4_id": 0
+    },
+    "role1": {
+      "warehouse_pages": 2,
+      "warehouse0_kind": 0,
+      "warehouse1_kind": 1,
+      "warehouse1_id": 6,
+      "private_bag3_kind": 1,
+      "private_bag3_id": 6,
+      "private_bag4_kind": 2,
+      "private_bag4_id": 413
+    }
+  },
+  "storage_audit": {
+    "foreign_role_other_payload_and_associated_unchanged": true,
+    "uncreated_slots_2_through_7_unchanged": true,
+    "unsaved_modified_ram_exported_battery_identical_before": true,
+    "unsaved_restart_method": "Fresh-core restart discards RAM; no explicit in-game NoSave menu tested"
+  },
+  "visual_status": "Native bank and visible footer verified on candidate05: 2 Pam 1/2, captured 17 frames after switch for deferred native VRAM upload.",
+  "external_evidence": "personal-warehouse-browser-fixtures/browser05-* (no ROM/states/captures/RAM included in source repository)",
+  "emulator": {
+    "probe_binary_sha256": "5d9fb327484cf96b2e802491fcb4b1bb61e5697286e60b7b4adeef48f256692d",
+    "probe_source_sha256": "3b17aa58d9b218213172deb7f7dd58ca9aef6b5737b575a17ccce4fb368717b4",
+    "mgba_library_sha256": "903d068236feb9a747e205796dfb73fc58890383166fe00906f86f763f6d6ebb",
+    "probe_build_report_sha256": "895f9424b4c69148633c10734e35a1353078ff23ec9f40f23c25539ea10df7a5"
+  },
+  "evidence_sha256": {
+    "browser05-accepted.commands": "f166bab4f51041eb95ac816368d78a37d51e2e3e9a8f5d4bf2c1e7fbe07aca04",
+    "browser05-accepted.launch.json": "8b4f6aa76589671ce0717e713534ed822c5f040ae27955e486794a1bfb346bdd",
+    "browser05-acceptance.json": "a659b9211e9dd6543f8e3cef1f68e5fa6a6ef3f38f8901df2d657a77c79ee2b9",
+    "browser05-after-cold-report.json": "8303ac3187b3df06ab86e48eaa5abe6097f1a3cebf21a5069a3612ad70cb62f5",
+    "browser05-after-cold-0.commands": "381ff1bbae10bdef03e81e0f8e37cc50ea9a148abe8b7a72eaea1d7c78c50bd8",
+    "browser05-after-cold-1.commands": "97760b082d1865161b294e02026b175dd4ec3d653b6dfc9b1a7bf52f012de0e7",
+    "browser05-owner-page-guards.commands": "7855c864d69e87a37dee16f9c8f09f2eac4b5a56dc948beb071423314f6cab01",
+    "browser05-owner-page-guards.json": "4c550ec2ebf7ee56d7e5fba37587d3129110f7f8d99d8f67b60c2afb931a292c"
+  },
+  "pagination": "Footer 2 Pam 1/2 means created role slot2, native namePam, page1 of that role's2 unlocked pages. Native right-side page1/2 selectors belong to the same role. R after page2 switches to next created role; empty slots are skipped."
+}

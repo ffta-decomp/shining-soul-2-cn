@@ -123,7 +123,11 @@ def rendered_fill(frame: dict, expected_width: int) -> dict:
     return {"oam": bar, "fill_rgb": list(frame["fill_rgb"]), "palette_word": frame["fill_palette_word"], "rows": rows}
 
 
-def compare_combat(baseline: dict, candidate: dict) -> list[dict]:
+def ignored_soul_hud_pixel(x: int, y: int, allow_soul_hud: bool) -> bool:
+    return allow_soul_hud and 128 <= x < 176 and 0 <= y < 8
+
+
+def compare_combat(baseline: dict, candidate: dict, allow_soul_hud: bool = False) -> list[dict]:
     require(baseline["route"]["sha256"] == candidate["route"]["sha256"], "Cold routes differ")
     require(baseline["frames"] == candidate["frames"], "Cold route frame counts differ")
     results = []
@@ -137,20 +141,25 @@ def compare_combat(baseline: dict, candidate: dict) -> list[dict]:
         visible = rendered_fill(new, width)
         bar = visible["oam"]
         differences = []
+        hud_differences = 0
         for pixel in range(240 * 160):
             if old["raster"][pixel * 3:pixel * 3 + 3] != new["raster"][pixel * 3:pixel * 3 + 3]:
                 y, x = divmod(pixel, 240)
+                if ignored_soul_hud_pixel(x, y, allow_soul_hud):
+                    hud_differences += 1
+                    continue
                 require(bar["x"] <= x < bar["x"] + 32 and bar["y"] <= y < bar["y"] + 8,
                         f"Unrelated frame pixels changed at {name}: ({x},{y})")
                 differences.append((x, y))
         require(bool(differences), f"No rendered change at {name}")
         results.append({"name": name, "native_hp": hp, "native_maximum": 60, "native_hp_matches_baseline": True,
-                        "visible": visible, "changed_pixels": len(differences), "all_changes_within_bar_object": True,
+                        "visible": visible, "changed_pixels": len(differences), "all_unmasked_changes_within_bar_object": True,
+                        "permitted_soul_hud_changed_pixels": hud_differences,
                         "baseline_raster": old["raster_pin"], "candidate_raster": new["raster_pin"]})
     return results
 
 
-def check_menus(report: dict, candidate_rom_sha: str, baseline: dict | None) -> list[dict]:
+def check_menus(report: dict, candidate_rom_sha: str, baseline: dict | None, allow_soul_hud: bool = False) -> list[dict]:
     require(report["rom"]["sha256"] == candidate_rom_sha, "Menu replay uses a different candidate ROM")
     if baseline:
         require(report["route"]["sha256"] == baseline["route"]["sha256"], "Menu routes differ")
@@ -189,8 +198,12 @@ def check_menus(report: dict, candidate_rom_sha: str, baseline: dict | None) -> 
             require([(a["current"], a["maximum"]) for a in old["actors"]] ==
                     [(a["current"], a["maximum"]) for a in frame["actors"]], f"Menu-flow native HP diverged at {name}")
             if name in ("status-menu", "enemy-dead"):
-                require(old["raster"] == frame["raster"], f"Hidden/dead frame differs from baseline at {name}")
-                row["pixels_identical_to_baseline"] = True
+                changed = [pixel for pixel in range(240 * 160)
+                           if old["raster"][pixel*3:pixel*3+3] != frame["raster"][pixel*3:pixel*3+3]]
+                require(all(ignored_soul_hud_pixel(pixel % 240, pixel // 240, allow_soul_hud)
+                            for pixel in changed), f"Hidden/dead frame differs outside permitted HUD at {name}")
+                row["pixels_identical_to_baseline"] = not changed
+                row["permitted_soul_hud_changed_pixels"] = len(changed)
         result.append(row)
     return result
 
@@ -201,6 +214,8 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--candidate-dir", type=Path, required=True)
     parser.add_argument("--menu-dir", type=Path)
     parser.add_argument("--menu-baseline-dir", type=Path)
+    parser.add_argument("--allow-soul-hud-removal", action="store_true",
+                        help="Permit only intentional Soul HUD changes in x128..175,y0..7; HP/SP x0..127 stays checked")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     output = args.output.expanduser().resolve()
@@ -214,11 +229,12 @@ def main(argv: list[str] | None = None) -> dict:
         candidate = read_report(args.candidate_dir, cold=True)
         result.update(baseline_rom=baseline["rom"], candidate_rom=candidate["rom"],
                       baseline_report=pin(args.baseline_dir / "report.json"), candidate_report=pin(args.candidate_dir / "report.json"))
-        result["combat"] = compare_combat(baseline, candidate)
+        result["permitted_soul_hud_rect"] = [128, 0, 176, 8] if args.allow_soul_hud_removal else None
+        result["combat"] = compare_combat(baseline, candidate, args.allow_soul_hud_removal)
         if args.menu_dir:
             menu = read_report(args.menu_dir, cold=False)
             menu_baseline = read_report(args.menu_baseline_dir, cold=False) if args.menu_baseline_dir else None
-            result["menus"] = check_menus(menu, candidate["rom"]["sha256"], menu_baseline)
+            result["menus"] = check_menus(menu, candidate["rom"]["sha256"], menu_baseline, args.allow_soul_hud_removal)
             result["menu_report"] = pin(args.menu_dir / "report.json")
             if args.menu_baseline_dir:
                 result["menu_baseline_report"] = pin(args.menu_baseline_dir / "report.json")

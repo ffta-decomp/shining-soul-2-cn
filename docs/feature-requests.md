@@ -1,27 +1,80 @@
 # Requested gameplay features
 
-## Current priority: enemy health bars
+Two independent baseline patches are maintained. Both authenticate the original
+PGCG + suni007 Simplified Chinese repair ROM
+`45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989`.
+Apply either directly to that input; the patches must not be stacked.
 
-The owner requested a first prototype after ROM analysis, with isolated
-emulator testing based on the existing FFTA workflow. Use the Simplified
-Chinese repair edition as the investigation baseline and keep the original
-PGCG translation available for comparison. That first prototype is implemented
-and verified against the exact candidate ROM in the initial slime encounter;
-see `enemy-hp-trace.md` and `emulator-testing.md`.
+## GEAR03: implemented and bounded emulator acceptance
 
-Identify native current/max HP, actor activity, screen coordinates and draw
-ordering before adding a compact bar. Exclude inactive or dead actors and
-off-screen actors; bound width and avoid division by zero. Preserve native
-rendering and existing repair code. Validation needs a real encounter and
-screenshots for full, reduced and depleted HP tied to a recorded candidate hash.
+ROM SHA-256:
+`5812113d179fb1fd858ff30273a227249bf8fb2c64f4cb43eabb7b641f67200e`.
+The feature profile combines the following owner-requested changes:
 
-## Current investigation: use souls in forging
+- Enemy overhead HP bars using native actor HP, coordinates and render queues.
+- First-slot weapon plus third-slot soul forging, with the middle slot empty.
+  Consume one soul and add its native level to weapon +N, refusing values above 20.
+- Repurpose the original soul equipment position as a second accessory slot,
+  retain the original accessory slot, and disable soul activation/HUD gauge.
+  Preserve existing soul records so they can be removed into the bag.
 
-The supplied conversation screenshot proposes allowing a weapon in the first
-forging slot and a soul in the third. Confirming forging consumes the soul and
-adds its level to a weapon suffix value. The conversation mentions that a
-separate modification converted the soul equipment slot to an accessory slot;
-that modification has not been supplied or identified in these four ROMs.
+The exact GEAR03 has a battery-free cold route to the first slime, damage/menu/
+death replays, controlled forge transaction and refusal cases, native two-slot
+accessory placement, and native property traces. Accessory before/after battery
+saves were written through the native menu and loaded in separate fresh cores;
+both records and additive effects persist.
 
-Native item and forging flows have been investigated; a concrete proposal is
-in `soul-forging-plan.md`. No soul-forging implementation is installed.
+The authorized soul-forging fixture pair proves +3→+5, soul consumption,
+unchanged other weapon bytes, gold and forging accumulator after native save
+and fresh-core cold load on earlier forge02 candidate
+`52b0b90b3129f078010dc1a50b2db231247034a0445a64660d86aff609621a93`.
+GEAR03 separately passed forged-result persistence using an explicit matching
+battery input and its existing positive-result CPU/RAM fixture for the native
+writer. Actual buttons return the weapon and save; a fresh process uses only
+the resulting battery and ordinary Continue inputs. It retains +5, consumed
+soul, other weapon bytes, 400 gold and accumulator 20000. The generated SAV is
+`64a968a69ce363da71c4c2e1e771453d4c80c8f4dff4b90f986f933d8c71926d`.
+Both candidate histories remain explicit in the fixture manifest; original
+committed battery files are preserved.
+
+See [HP trace](enemy-hp-trace.md), [emulator evidence](emulator-testing.md),
+[forging plan/status](soul-forging-plan.md) and [accessory evidence](soul-accessory.md).
+Other maps, bosses, every accessory, multiplayer and physical hardware remain
+outside completed acceptance.
+
+## Independent personal-warehouse browser: accepted two-role runtime fixture
+
+Candidate 05 ROM SHA-256:
+`1bd3e33939d7c1d6df653cb3f88dbd531ef693d355ad746b90e91de61550e364`.
+
+The current owner-selected design retains each created character's personal
+bank in the existing 64 KiB SAV. The bank UI browses owners and unlocked pages
+with L/R, allowing native deposits and withdrawals. Uncreated or invalid
+characters are unavailable. Current-character pointers and personal progress
+are not swapped. A compact character-owned context and lazy dirty foreign
+caches avoid a permanent eight-bank RAM copy and per-frame Flash reads.
+
+This supersedes the experimental canonical shared-warehouse format; those
+experiments are historical evidence, not the final storage architecture. The
+browser is a separate baseline patch and includes no GEAR features.
+
+Build/BPS replay, host tests and native bridge review pass for 05. The exact
+candidate passed a state-free original-format battery boot, complete native
+bank UI, A-to-B deposit and B-to-A withdrawal, ordinary save, and separate
+fresh-core battery-only cold loads of both characters. An explicitly controlled
+NPC callback/position fixture reached the bank; this is not natural town
+navigation acceptance. Side-page numbers belong to the selected owner; the
+footer `2 Pam 1/2` identifies character 2 and page 1 of 2. Uncreated slots were
+skipped. Unrelated foreign bytes and other sectors remained identical.
+See [storage](warehouse-browser.md), [UI](warehouse-browser-ui-analysis.md) and
+[authorized fixture](../tests/fixtures/warehouse-browser/manifest.json).
+
+## Test-save authorization
+
+The owner explicitly authorized generated test battery fixtures under
+`tests/fixtures/soul-forge/`, `tests/fixtures/soul-accessory/` and
+`tests/fixtures/warehouse-browser/`. Their manifests
+pin controlled item creation, exact ROM/SAV hashes, native save commands and
+fresh-process verification. No existing user's progress was copied. This
+exception does not authorize committing arbitrary saves, emulator states,
+ROMs, extracted resources or screenshots. Use fixture copies for tests.

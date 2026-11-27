@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "id": "pgcg-suni007-sc-warehouse-browser",
+  "description": "Standalone compatible native-format personal warehouse browser; foreign edits are deferred until ordinary active-character save.",
+  "rom": {
+    "sha256": "45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989",
+    "size": 33554432
+  },
+  "sources": [
+    "engine/warehouse_browser.c",
+    "engine/warehouse_browser.s",
+    "engine/warehouse_browser_ui.c",
+    "engine/warehouse_browser_ui.s"
+  ],
+  "payload": {
+    "offset": "0x1000100",
+    "size": "0x4000",
+    "expected_fill": 0,
+    "evidence": "Standalone browser reservation in authenticated zero expansion separate from repair fragments. Must bind native old-format SAV deposit/withdraw/save/cold-load acceptance to exact candidate hash; zero-fill references are not globally excluded."
+  },
+  "bindings": {},
+  "hooks": [
+    {
+      "kind": "bytes",
+      "offset": "0x7a9ac",
+      "expected": "f0b58024",
+      "data": "004b1847",
+      "purpose": "Typed Thumb storage bridge preserving arguments and native return convention."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x7a9b0",
+      "expected": "6401201c",
+      "symbol": "WarehouseBrowserSaveBridge",
+      "thumb": true,
+      "purpose": "Storage bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x7aa94",
+      "expected": "f0b5041c",
+      "data": "004b1847",
+      "purpose": "Typed Thumb storage bridge preserving arguments and native return convention."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x7aa98",
+      "expected": "2406240e",
+      "symbol": "WarehouseBrowserLoadBridge",
+      "thumb": true,
+      "purpose": "Storage bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x13214",
+      "expected": "f0b55746",
+      "data": "004b1847",
+      "purpose": "Typed Thumb storage bridge preserving arguments and native return convention."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x13218",
+      "expected": "4e464546",
+      "symbol": "WarehouseBrowserCharacterBridge",
+      "thumb": true,
+      "purpose": "Storage bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x1356c",
+      "expected": "ac0c0000",
+      "data": "ac0e0000",
+      "purpose": "Increase sole-referenced native character allocation by bounded512-byte owned context; save/copy payload remainsCAC."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x7ca00",
+      "expected": "f0b55746",
+      "data": "004b1847",
+      "purpose": "Native UI staging/lifecycle integration preserving original argument registers."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x7ca04",
+      "expected": "4e464546",
+      "symbol": "WarehouseBrowserInputBridge",
+      "thumb": true,
+      "purpose": "Typed Thumb UI bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x83348",
+      "expected": "02f072f8",
+      "data": "004b1847",
+      "purpose": "Native UI staging/lifecycle integration preserving original argument registers."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x8334c",
+      "expected": "1ae00000",
+      "symbol": "WarehouseBrowserOpenBridge",
+      "thumb": true,
+      "purpose": "Typed Thumb UI bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x838a8",
+      "expected": "114a1068",
+      "data": "004b1847",
+      "purpose": "Native UI staging/lifecycle integration preserving original argument registers."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x838ac",
+      "expected": "72300088",
+      "symbol": "WarehouseBrowserCloseBridge",
+      "thumb": true,
+      "purpose": "Typed Thumb UI bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x835fa",
+      "expected": "0748006872300088",
+      "data": "886cc046c046c046",
+      "purpose": "Read selected-owner page count from manager48, never active-character72 while viewing foreign warehouse."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x836f8",
+      "expected": "7cf77afe",
+      "data": "004b1847",
+      "purpose": "Draw transient selected-owner caption after native description, preserving scheduler yield."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x836fc",
+      "expected": "094d2868",
+      "symbol": "WarehouseBrowserDrawPostBridge",
+      "thumb": true,
+      "purpose": "Typed Thumb post-draw/caption bridge."
+    }
+  ],
+  "defines": {}
+}

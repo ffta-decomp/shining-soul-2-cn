@@ -1,0 +1,166 @@
+{
+  "schema": "ss2-soul-forge-native-battery-fixtures-v1",
+  "authorization": "Owner explicitly authorized committing these two generated test battery saves to the private project. No existing user save was copied.",
+  "save_format": {
+    "bytes": 65536,
+    "type_marker": "FLASH512_V131",
+    "type_marker_is_not_standalone_persistence_proof": true
+  },
+  "baseline_rom_sha256": "45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989",
+  "forge_candidate_rom_sha256": "52b0b90b3129f078010dc1a50b2db231247034a0445a64660d86aff609621a93",
+  "forge_build_report_sha256": "a87e1a78c32cb584867bfb24a67542057e86ebd840fb30cb0f06e94ed57f6be2",
+  "emulator_probe": {
+    "sha256": "240770bc8a33e9e77b73965354930ee7ba94322c8dba36bb6571a12d68e98501",
+    "bytes": 789104,
+    "crc32": "e687e560"
+  },
+  "emulator_core_library": {
+    "sha256": "903d068236feb9a747e205796dfb73fc58890383166fe00906f86f763f6d6ebb",
+    "bytes": 2147920,
+    "crc32": "38a0405d"
+  },
+  "before": {
+    "sha256": "1f0799e0417010b134c860308a8e55b0fda27c089f60bff182ddec8c6f078eaf",
+    "bytes": 65536,
+    "crc32": "ff5a0856",
+    "character": "Default new-game Warrior Alex, level 2",
+    "weapon_bag_index": 5,
+    "weapon_record": "02000000000003000000000002004500",
+    "soul_bag_index": 6,
+    "soul_record": "07000100000000000000000000000000",
+    "soul_definition_id": 1,
+    "soul_level": 2,
+    "gold": 400,
+    "forge_accumulator": 20000
+  },
+  "after": {
+    "sha256": "c032fcf55d4d4d6c828352998fa92d1f8416720b9241d67dc3981c39e57a07d0",
+    "bytes": 65536,
+    "crc32": "aaab67b7",
+    "weapon_bag_index": 5,
+    "weapon_record": "02000000000005000000000002004500",
+    "soul_bag_index": 6,
+    "soul_record": "00000100000000000000000000000000",
+    "gold": 400,
+    "forge_accumulator": 20000
+  },
+  "fixture_creation": {
+    "controlled_synthetic_items": true,
+    "original_natural_state_preserved": true,
+    "natural_source_state_sha256": "dd3e343d43a84cd606123d0113cfd51d7bff42082a81ec107f6344f852907c32",
+    "injected_empty_bag_indices": [
+      5,
+      6
+    ],
+    "weapon_kind": 2,
+    "weapon_definition_id": 0,
+    "weapon_numeric_suffix": 3,
+    "soul_kind": 7,
+    "soul_definition_id": 1,
+    "injected_weapon_record": "02000000000003000000000002004500",
+    "injected_soul_record": "07000100000000000000000000000000",
+    "ram_edits": [
+      {
+        "address": "0x2003d98",
+        "width": 32,
+        "value": 2
+      },
+      {
+        "address": "0x2003d9c",
+        "width": 32,
+        "value": 196608
+      },
+      {
+        "address": "0x2003da0",
+        "width": 32,
+        "value": 0
+      },
+      {
+        "address": "0x2003da4",
+        "width": 32,
+        "value": 4521986
+      },
+      {
+        "address": "0x2003da8",
+        "width": 32,
+        "value": 65543
+      },
+      {
+        "address": "0x2003dac",
+        "width": 32,
+        "value": 0
+      },
+      {
+        "address": "0x2003db0",
+        "width": 32,
+        "value": 0
+      },
+      {
+        "address": "0x2003db4",
+        "width": 32,
+        "value": 0
+      }
+    ],
+    "native_save_writer_used_before": true,
+    "fresh_core_before_verified": true,
+    "forge_operation": "Actual buttons placed weapon in tray first slot and level-2 soul in third, with middle empty; native Yes/No confirmation and native animation, then result picked up and placed back into bag5.",
+    "native_save_writer_used_after": true,
+    "fresh_core_after_verified": true,
+    "cold_reload_inputs": "Only the selected ROM and battery copy plus ordinary title/continue button events; no emulator state or RAM edits in either cold verification process.",
+    "input_battery_unchanged_by_probe": true,
+    "candidate02_input_detail": "One-frame Right pulse used for tray entry; a separate held-input cursor issue was reported for later source correction."
+  },
+  "verified": {
+    "weapon_enhancement": "+3 plus level2 becomes +5",
+    "other_weapon_bytes_preserved": 15,
+    "exactly_one_soul_consumed": true,
+    "gold_unchanged": true,
+    "forge_accumulator_unchanged": true,
+    "custom_rng_matches_equal_duration_idle_control": true,
+    "ordinary_three_ore_rng_and_result_match_baseline": true
+  },
+  "private_evidence": {
+    "before_writer_commands_sha256": "8a85654a90fe61721c498dde69c3debddd85c8ab2c6721731608097dbd85cda7",
+    "before_cold_commands_sha256": "712ed9b321abba76a2496dbb4e36594b6c7dca0d6c71b046066a37e6204e694b",
+    "after_writer_commands_sha256": "487a5fbbcfb658d23722f14198e647a8f4214045d3e310a81bc7a54a96e6100b",
+    "after_cold_commands_sha256": "100f45b78f4e2e13af2acad19973ac469df0f791bf36c240a9afc879580d3c2f",
+    "after_cold_report_sha256": "8f6b9674fd49cae4242f8b5152ce4495be1949f1d4d26f8100ded6052a527c8f"
+  },
+  "limitations": [
+    "Emulator persistence only; no physical cartridge or multiplayer acceptance.",
+    "Fixtures do not establish compatibility with a separately modified soul-slot ROM."
+  ],
+  "gear03_persistence_verification": {
+    "rom_sha256": "5812113d179fb1fd858ff30273a227249bf8fb2c64f4cb43eabb7b641f67200e",
+    "probe_sha256": "240770bc8a33e9e77b73965354930ee7ba94322c8dba36bb6571a12d68e98501",
+    "input_battery_sha256": "1f0799e0417010b134c860308a8e55b0fda27c089f60bff182ddec8c6f078eaf",
+    "input_cpu_ram_result_state_sha256": "552d5a5a1550dfdd571a3e837d8fa58e13ac3ceb51d9b271736fdafcecc0e47e",
+    "saved_battery_sha256": "64a968a69ce363da71c4c2e1e771453d4c80c8f4dff4b90f986f933d8c71926d",
+    "saved_battery_bytes": 65536,
+    "native_save_writer": true,
+    "writer_explicit_save_in": true,
+    "writer_cpu_ram_fixture": "Previously captured exact-GEAR03 positive native forge result; no new RAM edits. Actual buttons pick result from tray, return to bag5, then native save/quit. Battery explicitly loaded before CPU/RAM state.",
+    "fresh_process_cold": true,
+    "cold_state_input": false,
+    "cold_ram_edits": false,
+    "cold_ordinary_title_continue_only": true,
+    "cold_reached_world": true,
+    "weapon_before": "02000000000003000000000002004500",
+    "weapon_after_cold": "02000000000005000000000002004500",
+    "other_weapon_bytes_preserved": true,
+    "weapon_enhancement": 5,
+    "soul_kind_after_cold": 0,
+    "gold_before": 400,
+    "gold_after_cold": 400,
+    "forge_accumulator_before": 20000,
+    "forge_accumulator_after_cold": 20000,
+    "native_character_checksum_valid": true,
+    "native_associated_checksum_valid": true,
+    "writer_commands_sha256": "55c6a76ef28bcdf53f7e5fc78ee40f26ab2d4e5d8e8ea271bab3ac64c7734a99",
+    "cold_commands_sha256": "034a7cddc94cb8437e25584e605192b32a5f5f9f84bfc2c9dd35cf8e7c454cfa",
+    "baseline_input_battery_still_same": true,
+    "limitations": "Controlled rare-item fixture and existing positive-result CPU/RAM fixture reused for writer; cold process is battery-only. No physical cartridge or multiplayer claim.",
+    "private_report_sha256": "d5f4f6defcbf98a4be1abd49f1b35b8194698141b850405f19fdb5a907e2826c",
+    "saved_battery_location": "External analysis/soul-forge-native-saves-gear03/after.sav; original committed forge02 fixture pair preserved."
+  }
+}

@@ -5,6 +5,10 @@
 *.sav
 !tests/fixtures/soul-forge/before.sav
 !tests/fixtures/soul-forge/after.sav
+!tests/fixtures/soul-accessory/before.sav
+!tests/fixtures/soul-accessory/after.sav
+!tests/fixtures/warehouse-browser/before.sav
+!tests/fixtures/warehouse-browser/after.sav
 *.srm
 *.state*
 *.zip

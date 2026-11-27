@@ -1,0 +1,2 @@
+# Authorized generated battery fixtures must remain byte-identical.
+*.sav binary

@@ -34,6 +34,13 @@ class ReplayCheckerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "contiguous"):
             replay.rendered_fill(frame, 20)
 
+    def test_soul_hud_mask_never_hides_hp_sp_or_adjacent_pixels(self):
+        self.assertTrue(replay.ignored_soul_hud_pixel(128, 0, True))
+        self.assertTrue(replay.ignored_soul_hud_pixel(175, 7, True))
+        for x, y in ((127, 0), (176, 0), (128, 8), (0, 0)):
+            self.assertFalse(replay.ignored_soul_hud_pixel(x, y, True))
+        self.assertFalse(replay.ignored_soul_hud_pixel(128, 0, False))
+
     def test_multiple_oam_bars_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "one hardware"):
             replay.rendered_fill({"name": "synthetic", "bars": [{}, {}]}, 20)

@@ -1,5 +1,8 @@
 #include "patch_types.h"
 #include "healthbar_tiles.h"
+#ifdef SOUL_ACCESSORY_ENABLED
+#include "soul_accessory.h"
+#endif
 
 /* Verified AU2J PGCG native layout. See docs/enemy-hp-trace.md. */
 #define WORD(address) (*(volatile u32 *)(address))
@@ -66,6 +69,9 @@ static void draw_bar(s32 x, s32 y, u32 width)
 
 void HealthbarDraw(void)
 {
+#ifdef SOUL_ACCESSORY_ENABLED
+    SoulAccessoryClearSoulHud();
+#endif
     u32 pool = WORD(ENEMY_POOL);
     u32 mask = WORD(ENEMY_MASK);
     u32 slot;
