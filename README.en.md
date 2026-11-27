@@ -36,5 +36,12 @@ byte-identical. Numeric `bindings` are data symbols only; native function calls
 need correctly typed ASM/BX bridges on ARM7TDMI.
 
 Read the [structure analysis](docs/rom-structure.md) and
-[pipeline](docs/patch-build-plan.md). No ROMs, extracted resources, fonts,
-saves, captures or built patches belong in Git or source archives.
+[pipeline](docs/patch-build-plan.md). The
+[repair-edition instruction audit](docs/repair-edition-diff.md) and
+[resource-control analysis](docs/repair-resource-analysis.md) explain the
+32 MiB expansion and distinguish observed behavior from unknown author intent.
+
+No ROMs, extracted resources, fonts, captures or built patches belong in Git or
+source archives. The owner explicitly authorized dedicated test battery saves
+under `tests/fixtures/soul-forge/`, with provenance and exact hashes. Other saves,
+emulator states and RAM dumps remain outside the source project.

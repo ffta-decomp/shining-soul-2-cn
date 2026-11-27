@@ -44,10 +44,15 @@ hook 原始字节及写入范围，拒绝覆盖已有输出，并验证 BPS 回�
 修复版的约 9.5 万变化字节主要集中在资源流；实际代码／指针变化仅 14 字节，
 扩容区域另有两段既有修复代码。具体证据及尚未确定的语义见
 [ROM 结构分析](docs/rom-structure.md)。
+扩容布局、保存前的落地道具同步、两段新增 Thumb 指令和每个入口改写，
+另见[修复版逐项差异](docs/repair-edition-diff.md)与
+[资源控制流改写](docs/repair-resource-analysis.md)。
 
 更多记录：[构建流程](docs/patch-build-plan.md)、
 [血量字段和 hook](docs/enemy-hp-trace.md)、
 [模拟器验证](docs/emulator-testing.md)、
 [后续功能](docs/feature-requests.md)。
 
-原始压缩包保持不变。ROM、游戏资源、字体、存档、截图和生成补丁均不进入 Git 或源码包。
+原始压缩包保持不变。ROM、游戏资源、字体、截图和生成补丁均不进入 Git 或源码包。
+仅允许提交经授权、带生成说明与哈希的 `tests/fixtures/soul-forge/` 专用测试 `.sav`；
+其他存档、即时状态及内存转储留在外部目录。
