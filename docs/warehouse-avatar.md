@@ -93,7 +93,7 @@ installed as patch bindings.
 ## Owner indicator rendering
 
 The final layout uses the eight-pixel passage between the active bag and the
-selected warehouse: half-face at `(166,60)`, owner digit at `(166,80)`. The
+selected warehouse: half-face at `(164,60)`, owner digit at `(164,80)`. The
 right-side native page buttons and capacity-purchase position stay intact,
 including five unlocked pages. Only the left eight columns of the prepared
 head are displayed, per owner review. This does not consume an inventory cell
@@ -139,7 +139,7 @@ metadata, palette collisions, pending-source/cache reuse, source packing and
 unchanged OAM attribute 3. Storage tests separately cover joint-registry
 refcounts, mismatched handles, exhaustion and scene reassignment.
 
-## Exact-candidate acceptance
+## Historical revision 08 acceptance
 
 Final ROM: `3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f`.
 Two builds reproduced ROM, payload and BPS bytes exactly. The selected
@@ -158,3 +158,17 @@ visually accepted in gameplay or of physical cartridge/multiplayer acceptance.
 The [three authorized warehouse screenshots](screenshots/manifest.json) are
 copied into the source project; font atlases, raw sprite/palette resources, captures of
 failed experiments and diagnostic memories stay external.
+
+## Revision 09: two-pixel left shift
+
+ROM `f1d4eb3672ed0279dd4ea2e6d1665856470b5ff066fed2ef730ea50c6a37d6c4`
+moves both indicators left by two pixels. Exactly one ROM byte differs from
+08: offset `01001A0C`, immediate `A6` to `A4`; the compiler shares that X value
+for both objects. No other game byte, cache/layout or save logic changed.
+
+The fresh-cold transfer/save route and both-role battery-only reload repeated
+successfully. Owner A/B and five-page screenshots were inspected. All 116
+changed pixels relative to the indicator-free control fit the new rectangles
+`x164..171,y60..75` and `x164..171,y80..87`; no old-position residue remains at
+x172..173. Original indicator pixels shifted left by two match exactly.
+The input/output battery bytes remain identical to the accepted 08 results.

@@ -1,6 +1,6 @@
 # Browse the eight personal warehouses in one SAV
 
-Status: implemented and host-tested; avatar candidate 08 passed original-format
+Status: implemented and host-tested; avatar candidate 09 passed original-format
 battery cold boot, native UI transfers, ordinary save and both-role battery-only
 fresh-core reload. The superseded
 canonical shared-warehouse experiment is preserved outside the repository;
@@ -267,3 +267,8 @@ The screenshots in `docs/screenshots/manifest.json` are the owner's explicitly
 requested README illustrations. They are the sole curated-capture exception;
 source ROMs, extracted graphics/font atlases and all diagnostic RAM/state
 artifacts remain outside Git.
+
+Revision 09 moves the portrait and owner number two pixels left, with no other
+ROM changes apart from that shared coordinate immediate. Its fresh-cold
+transfer/save and both-role battery-only reload repeated successfully; see
+[the position record](warehouse-avatar.md#revision-09-two-pixel-left-shift).

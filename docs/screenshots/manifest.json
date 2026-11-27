@@ -3,24 +3,24 @@
   "images": [
     {
       "path": "warehouse-owner-1.png",
-      "sha256": "db0b539b6d2bc95e9d6c4c38d5e242f12dfa744be731830fe802d970e2da2b44",
-      "source_capture": "browser08-avatar-a.png",
-      "fixture": "Own candidate-08 cold-generated bank state and matching input battery; native dialogue closed, owner A shown.",
-      "rom_sha256": "3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f"
+      "sha256": "f4130d6bf6c61e4ee6752153c8b7dcd5a499859b2cc9adcbed42dcfc8b804ea3",
+      "source_capture": "browser09-avatar-a.png",
+      "fixture": "Own candidate-09 cold-generated bank state and matching input battery; native dialogue closed, owner A shown.",
+      "rom_sha256": "f1d4eb3672ed0279dd4ea2e6d1665856470b5ff066fed2ef730ea50c6a37d6c4"
     },
     {
       "path": "warehouse-owner-2.png",
-      "sha256": "4280d7f2a64a6e0028a7acca154c13bdf7eb345874a43a206a593933be7af7c9",
-      "source_capture": "browser08-final-caption.png",
-      "fixture": "Full candidate-08 fresh cold route with no input state; native owner switch to B.",
-      "rom_sha256": "3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f"
+      "sha256": "21bab5460947ff36e78074de0256f65203a111a8bad54a75f918a5e2fe6ee847",
+      "source_capture": "browser09-final-caption.png",
+      "fixture": "Full candidate-09 fresh cold route with no input state; native owner switch to B.",
+      "rom_sha256": "f1d4eb3672ed0279dd4ea2e6d1665856470b5ff066fed2ef730ea50c6a37d6c4"
     },
     {
       "path": "warehouse-five-pages.png",
-      "sha256": "2f31878c95f2fc5ffef0dd70bdd76bc2cc6b646240c8a1954946bee576fa1647",
-      "source_capture": "browser08-capacity-5.png",
-      "fixture": "Own candidate-08 cold-generated state with matching input battery; current-character capacity set to five in isolated RAM, then native sidebar refresh. No save or original battery modification.",
-      "rom_sha256": "3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f"
+      "sha256": "706b67ddcaba9e04d07fd67af8d59149a7100633d15213822999da7c25c4a45c",
+      "source_capture": "browser09-capacity-5.png",
+      "fixture": "Own candidate-09 cold-generated state with matching input battery; current-character capacity set to five in isolated RAM, then native sidebar refresh. No save or original battery modification.",
+      "rom_sha256": "f1d4eb3672ed0279dd4ea2e6d1665856470b5ff066fed2ef730ea50c6a37d6c4"
     },
     {
       "path": "gear-accessory-empty.png",
@@ -39,7 +39,7 @@
   ],
   "scope": "Original 240x160 accepted emulator captures for the individually pinned ROMs. Controlled NPC/capacity fixtures are identified per image. No mockups, extracted graphics/font atlases, RAM or states.",
   "roms": {
-    "warehouse-avatar-08": "3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f",
-    "gear-05": "90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1"
+    "gear-05": "90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1",
+    "warehouse-avatar-09": "f1d4eb3672ed0279dd4ea2e6d1665856470b5ff066fed2ef730ea50c6a37d6c4"
   }
 }

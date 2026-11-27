@@ -52,8 +52,8 @@ outside completed acceptance.
 
 ## Independent personal-warehouse browser: accepted two-role runtime fixture
 
-Current avatar candidate 08 ROM SHA-256:
-`3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f`.
+Current avatar candidate 09 ROM SHA-256:
+`f1d4eb3672ed0279dd4ea2e6d1665856470b5ff066fed2ef730ea50c6a37d6c4`.
 
 The current owner-selected design retains each created character's personal
 bank in the existing 64 KiB SAV. The bank UI browses owners and unlocked pages
@@ -66,7 +66,7 @@ This supersedes the experimental canonical shared-warehouse format; those
 experiments are historical evidence, not the final storage architecture. The
 browser is a separate baseline patch and includes no GEAR features.
 
-Build/BPS replay, host tests and native bridge review pass for 08. The exact
+Build/BPS replay, host tests and native bridge review pass for 09. The exact
 candidate passed a state-free original-format battery boot, complete native
 bank UI, A-to-B deposit and B-to-A withdrawal, ordinary save, and separate
 fresh-core battery-only cold loads of both characters. An explicitly controlled

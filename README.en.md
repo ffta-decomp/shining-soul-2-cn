@@ -32,7 +32,7 @@ Use native **A** pickup/placement and **B** cancel/exit controls.
 - Missing/invalid characters are unavailable. Page purchases are allowed for the active character only, never a foreign owner.
 - The native 64 KiB battery layout and personal progress remain intact. Foreign writes change only bank/checksum fields; changes remain in RAM until ordinary saving. There are no per-frame Flash reads.
 
-**Avatar build 08 passed exact-candidate emulator acceptance:** original-format
+**Avatar build 09 passed exact-candidate emulator acceptance:** original-format
 two-character cold loading, avatar/owner switching, 1–5 pages, held-item rules,
 cross-owner transfers, ordinary saving and independent battery-only cold loads
 of both roles. Unrelated foreign character data remains unchanged. Two
@@ -77,7 +77,7 @@ replay. Baseline mode is byte-identical. Recorded SHA-256 identities:
 | --- | --- |
 | Original repair input, 32 MiB / AU2J | `45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989` |
 | GEAR05 | `90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1` |
-| Warehouse avatar 08 | `3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f` |
+| Warehouse avatar 09 | `f1d4eb3672ed0279dd4ea2e6d1665856470b5ff066fed2ef730ea50c6a37d6c4` |
 
 The 53 host tests cover construction, resource bounds, item and bank policies.
 Avatar preparation additionally checks all 9 classes × 16 colors against the

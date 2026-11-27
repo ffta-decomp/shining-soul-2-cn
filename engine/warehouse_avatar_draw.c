@@ -134,11 +134,11 @@ void WarehouseAvatarDraw(void)
     WarehouseBrowserNativeQueueCopy(tiles,(void *)(unsigned long)(VRAM_BASE+tile*32u),96u);
     object=OAM+count*4u;
     object[0]=60u|0x8000u; /* Vertical 8x16, left half-face. */
-    object[1]=166u;
+    object[1]=164u;
     object[2]=(u16)(tile|(lease<<12));
     object+=4u;
     object[0]=80u; /* Square 8x8 authored owner number, below the face. */
-    object[1]=166u;
+    object[1]=164u;
     object[2]=(u16)((tile+2u)|(lease<<12));
     OAM_COUNT=count+2u; TILE_CURSOR=tile+3u;
 }

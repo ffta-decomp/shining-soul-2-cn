@@ -13,8 +13,8 @@ arbitrary screenshots, emulator states or RAM dumps.
 | `warehouse-owner-2.png` | Owner 2 indicator and distinct personal warehouse |
 | `warehouse-five-pages.png` | Full five-page sidebar with owner indicator visible |
 
-Accepted avatar build 08 SHA-256:
-`3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f`.
+Accepted avatar build 09 SHA-256:
+`f1d4eb3672ed0279dd4ea2e6d1665856470b5ff066fed2ef730ea50c6a37d6c4`.
 The three warehouse images are actual 240×160 emulator captures from this
 exact ROM. The two GEAR images use the separately pinned GEAR05 ROM
 `90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1`.

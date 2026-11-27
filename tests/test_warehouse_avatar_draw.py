@@ -91,8 +91,8 @@ static void exact_allocation_and_packing(void) {
     assert(last_destination==0x06017FA0 && last_destination+last_bytes==0x06018000);
     assert(WarehouseAvatarHostCopyCount==400 && WarehouseAvatarHostOamCount==128 && WarehouseAvatarHostTileCursor==1024);
     assert(WarehouseAvatarHostOam[504]==(60|0x8000));
-    assert(WarehouseAvatarHostOam[505]==166 && WarehouseAvatarHostOam[506]==(1021|0x4000));
-    assert(WarehouseAvatarHostOam[508]==80 && WarehouseAvatarHostOam[509]==166);
+    assert(WarehouseAvatarHostOam[505]==164 && WarehouseAvatarHostOam[506]==(1021|0x4000));
+    assert(WarehouseAvatarHostOam[508]==80 && WarehouseAvatarHostOam[509]==164);
     assert(WarehouseAvatarHostOam[510]==(1023|0x4000));
     assert(WarehouseAvatarHostOam[507]==0xA55A && WarehouseAvatarHostOam[511]==0xA55A);
     for(u32 i=0;i<32;++i) { assert(queued[i]==i); assert(queued[32+i]==64+i); }
