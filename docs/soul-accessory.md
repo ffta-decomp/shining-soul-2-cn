@@ -96,13 +96,50 @@ copies. This acceptance covers the tested rings and native routes; all other
 accessories, every item/preview combination, multiplayer and physical hardware
 remain outside completed acceptance.
 
-The inventory SOUL caption is part of a static native BG map rather than a
-text token. The service copies the existing ACC caption's three map cells from
-VRAM `0600D340` to `0600D240` through the native six-byte VBlank copy queue.
-It requires BG2 control `9A01`, queue count below 400, source cells
-`0000/004F/0050`, destination cells `0053/0054/0055`, and menu mode 2/3/6.
-No source graphics buffer is transient. The destination guard makes the change
-idempotent after queue flush.
+## Native equipment artwork
+
+The background icon and ACC caption are bitmap tiles in the native BG2 map,
+not ordinary text. GEAR03 attempted to copy three caption cells with a six-byte
+request, but the actual `080013CC..080013DA` queue flush selects CpuSet32 and
+uses `bytes >> 2`. It transferred only four bytes: actual VRAM became
+`0000/004F/0055`, leaving the old SOUL caption's final cell and the complete old
+Soul background. The host test's former plain `memcpy(6)` hid that truncation.
+
+The corrected implementation reuses the full original ACC rectangle. Each row
+has three visible cells plus a verified zero padding cell, so every request is
+four-byte-aligned and exactly eight bytes:
+
+| Native source | New-slot destination | Expected source cells |
+| --- | --- | --- |
+| `0600D2C0` | `0600D1C0` | `0000/018A/018B/0000` |
+| `0600D300` | `0600D200` | `0000/01AA/01AB/0000` |
+| `0600D340` | `0600D240` | `0000/004F/0050/0000` |
+
+All source/destination signatures are authenticated before any queue entry is
+submitted. Targets may contain the original Soul row, an already matching ACC
+row, or the known word-truncated caption. Three changed rows require queue
+count at most 397. The exact BG2 control `9A01` and menu identity/layout remain
+guarded. Native inventory, shop, bank and forge modes 2/3/4/6 share this layout;
+mode 5 does not draw this equipment panel and is excluded.
+
+`SoulAccessoryMatchSlotArt` runs at the frame-tail hook after the complete
+native sprite walk. It also scans pending native copies for destination-row
+overwrites. If VRAM already looks correct but a full native map reload is
+queued, it appends the affected rows again, avoiding a one-frame reversion at
+VBlank. No transient source buffer, allocation, extracted graphic, font or
+palette is added. The sources are the original persistent ACC VRAM rows.
+
+The native ACC background begins at x8, while the old Soul box began at x4.
+The second-slot item-icon center is therefore aligned from x12 to x16 at
+`08081546` and `08081570`; its cursor anchor follows at `080806BE`.
+All three change only `movs r0,#12` to `movs r0,#16`. Vertical positions and
+native item ownership, stat properties and save layout stay unchanged.
+
+`tests/test_soul_accessory_art.py` exercises actual C with deferred native-copy
+semantics, including CpuSet32 truncation, full-map reload ordering, static-map
+idempotence, partial-caption repair, capacity limits and source/destination
+signature refusal. Screenshot/pixel validation is tied to the exact candidate
+separately; the original GEAR03 battery fixtures retain their own provenance.
 
 The HUD hook removes the dynamic soul lookup and activation block. Its static
 SOUL caption/gauge is cleared from the native two-row shadow at `03005800`,
@@ -112,3 +149,34 @@ or blink cells. Actual charblock tile zero at VRAM `06008000` was confirmed
 transparent in the candidate field capture. Other scenes fail the guards. No copied
 font or game asset is embedded in the source tree. Physical hardware behavior
 has not been established.
+
+## Accepted artwork fix: GEAR05
+
+ROM SHA-256: `90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1`.
+The empty-slot art was verified on inventory initial entry/reopen and full
+native shop/bank/forge menus. The 252 opaque background pixels and 110 opaque
+caption pixels match the original ACC slot exactly in each case; the 214
+transparent pixels of the 24x24 comparison rectangle expose different world
+positions and are not artwork mismatches. All three eight-byte map rows match.
+Equipped item icons share x8; pickup hands and held-icon anchors also match the
+original slot, with only their intended 32-pixel vertical separation.
+
+Two real rings were equipped through native input from the authorized before
+battery, then saved by the normal menu. A fresh core loaded only the exact
+GEAR05 ROM and resulting battery and verified both records and native effects.
+Result battery SHA-256:
+`d1d05ad86b92dbf2636567be333fed403c75e1a148b6b7b7a464e2b161e88a3e`.
+The original committed GEAR03 fixture files are unchanged; their manifest adds
+the independent GEAR05 verification. Soul forging's +3/L2-to-+5 positive case
+and the no-save 12,529-frame HP route also passed this candidate. A second
+build reproduced ROM, payload and BPS bytes; HP-only feature-off rebuilding
+retains original prototype hash `0ab13ade156f964f998d0c631950a0996fa85e94f0e22016451c6afb1fbfe826`.
+
+[Final screenshots](screenshots/README.md) are curated owner-authorized README
+illustrations. Original game graphics/font resources and diagnostic captures
+stay external. Physical cartridge and multiplayer acceptance are not claimed.
+
+An additional 91-frame native close/reopen capture found no visible legacy
+art: the temporary original map appeared only during entirely black loading
+frames; the first visible reloaded frame already matched ACC. This distinguishes
+VRAM preload contents from what the player actually sees.

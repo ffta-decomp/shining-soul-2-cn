@@ -5,7 +5,15 @@ PGCG + suni007 Simplified Chinese repair ROM
 `45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989`.
 Apply either directly to that input; the patches must not be stacked.
 
-## GEAR03: implemented and bounded emulator acceptance
+## GEAR: implemented and bounded emulator acceptance
+
+Current GEAR05 ROM: `90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1`.
+Its artwork fix reuses the full native ACC slot background and caption, with
+aligned icon/cursor positions in inventory, shop, bank and forge. Opaque art
+pixels match exactly; native equipment/stat/save/fresh-core checks, positive
+forging and the cold HP route passed on this candidate. The historical GEAR03
+evidence below retains its original identities; latest proof is in the
+[accessory record](soul-accessory.md#accepted-artwork-fix-gear05).
 
 ROM SHA-256:
 `5812113d179fb1fd858ff30273a227249bf8fb2c64f4cb43eabb7b641f67200e`.
@@ -79,6 +87,6 @@ pin controlled item creation, exact ROM/SAV hashes, native save commands and
 fresh-process verification. No existing user's progress was copied. This
 exception does not authorize committing arbitrary saves, emulator states,
 ROMs or extracted resources. The owner separately requested curated final
-README screenshots; only the three captures listed in
+README screenshots; only the five captures listed in
 [their manifest](screenshots/manifest.json) are included. Other captures,
 font atlases, states and RAM dumps stay external. Use fixture copies for tests.

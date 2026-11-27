@@ -109,6 +109,30 @@
       "data": "1ae1",
       "state": "thumb",
       "purpose": "Skip native Soul HUD/template reads so accessory IDs never enter the Soul resource path"
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x81546",
+      "expected": "0c20",
+      "data": "1020",
+      "state": "thumb",
+      "purpose": "Align held-source second-accessory item icon to the native ACC horizontal anchor."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x81570",
+      "expected": "0c20",
+      "data": "1020",
+      "state": "thumb",
+      "purpose": "Align normal second-accessory item icon to the native ACC horizontal anchor."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x806be",
+      "expected": "0c20",
+      "data": "1020",
+      "state": "thumb",
+      "purpose": "Align second-accessory cursor to the native ACC horizontal anchor."
     }
   ],
   "defines": {

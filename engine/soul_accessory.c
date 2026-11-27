@@ -142,45 +142,120 @@ void SoulAccessoryBeforeInput(void *manager)
     }
 }
 
-static void relabel_caption(void *manager)
+static u32 map_row_equal(const volatile u16 *row, const u16 expected[4])
 {
-    u32 mode;
+    u32 i;
+    for (i = 0u; i < 4u; ++i)
+        if (row[i] != expected[i])
+            return 0;
+    return 1;
+}
+
+/* A map may still contain our previous frame's ACC cells while a native
+ * full-map reload is already queued. Account for the future overwrite so the
+ * frame-tail patch cannot disappear for one frame after VBlank. */
+static u32 pending_slot_rows(u32 count, u32 *mask)
+{
+    *mask = 0u;
+#ifdef SOUL_ACCESSORY_HOST_TEST
+    (void)count;
+    *mask = SoulAccessoryHostPendingRows & 7u;
+#else
+    u32 queue = *(volatile u32 *)0x030023FCu;
+    u32 index, row;
+    if (!count)
+        return 1;
+    if (count > 400u || (queue & 3u) || queue < 0x02000000u ||
+        queue > 0x02040000u - count * 12u)
+        return 0;
+    for (index = 0u; index < count; ++index) {
+        const volatile u32 *entry = (const volatile u32 *)(queue + index * 12u);
+        u32 destination = entry[1];
+        u32 bytes = (entry[2] & 0x7FFFFFFFu) & ~3u;
+        if (!bytes)
+            continue;
+        for (row = 0u; row < 3u; ++row) {
+            u32 target = 0x0600D1C0u + row * 64u;
+            if (destination <= target ? target - destination < bytes :
+                destination - target < 8u)
+                *mask |= 1u << row;
+        }
+    }
+#endif
+    return 1;
+}
+
+void SoulAccessoryMatchSlotArt(void)
+{
+    static const u16 accessory[3][4] = {
+        {0u, 0x18Au, 0x18Bu, 0u},
+        {0u, 0x1AAu, 0x1ABu, 0u},
+        {0u, 0x4Fu, 0x50u, 0u}
+    };
+    static const u16 soul[3][4] = {
+        {0x1D5u, 0x1D6u, 0x1D7u, 0u},
+        {0x1F5u, 0x1F6u, 0x1F7u, 0u},
+        {0x53u, 0x54u, 0x55u, 0u}
+    };
+    static const u16 partial_caption[4] = {0u, 0x4Fu, 0x55u, 0u};
+    void *manager = current_menu();
     volatile u16 *source;
     volatile u16 *destination;
+    u32 mode, row, copies = 0u, queue_count, pending, changed = 0u;
 #ifdef SOUL_ACCESSORY_HOST_TEST
-    if (!manager || manager != SoulAccessoryHostManager)
+    if (!manager || manager != SoulAccessoryHostManager ||
+        SoulAccessoryHostBgControl != 0x9A01u)
         return;
-    if (SoulAccessoryHostBgControl != 0x9A01u ||
-        SoulAccessoryHostQueueCount >= 400u)
-        return;
-    source = SoulAccessoryHostCaptionSource;
-    destination = SoulAccessoryHostCaptionDestination;
+    source = SoulAccessoryHostSlotSource;
+    destination = SoulAccessoryHostSlotDestination;
+    queue_count = SoulAccessoryHostQueueCount;
 #else
     u32 address = (u32)manager;
     if ((address & 3u) || address < 0x02000000u ||
         address > 0x02040000u - 0x144u ||
-        manager != *(void *volatile *)0x03006500u ||
-        *(volatile u16 *)0x0400000Cu != 0x9A01u ||
-        *(volatile u32 *)0x030023F8u >= 400u)
+        *(volatile u16 *)0x0400000Cu != 0x9A01u)
         return;
-    source = (volatile u16 *)0x0600D340u;
-    destination = (volatile u16 *)0x0600D240u;
+    source = (volatile u16 *)0x0600D2C0u;
+    destination = (volatile u16 *)0x0600D1C0u;
+    queue_count = *(volatile u32 *)0x030023F8u;
 #endif
     mode = *(volatile u32 *)manager;
-    if ((mode != 2u && mode != 3u && mode != 6u) ||
-        source[0] != 0u || source[1] != 0x4Fu || source[2] != 0x50u ||
-        destination[0] != 0x53u || destination[1] != 0x54u ||
-        destination[2] != 0x55u)
+    if ((mode != 2u && mode != 3u && mode != 4u && mode != 6u) ||
+        !pending_slot_rows(queue_count, &pending))
         return;
-    /* Reuse the original ACC caption's three map cells. Source is persistent
-     * VRAM until the existing VBlank copy queue flush, never a stack buffer.
-     */
-    NativeQueueCopy((const void *)source, (void *)destination, 6u);
+    /* Authenticate every row before queuing any write. Recognize the old
+     * six-byte caption copy's native word-truncated state as well. */
+    for (row = 0u; row < 3u; ++row) {
+        volatile u16 *target = destination + row * 32u;
+        if (!map_row_equal(source + row * 32u, accessory[row]))
+            return;
+        if (map_row_equal(target, accessory[row])) {
+            if (pending & (1u << row)) {
+                changed |= 1u << row;
+                ++copies;
+            }
+            continue;
+        }
+        if (!map_row_equal(target, soul[row]) &&
+            !(row == 2u && map_row_equal(target, partial_caption)))
+            return;
+        changed |= 1u << row;
+        ++copies;
+    }
+    if (!copies || queue_count > 400u - copies)
+        return;
+    /* Flush uses CpuSet32 and rounds short lengths down to whole words.
+     * Four aligned cells include a verified zero padding cell; copying eight
+     * bytes preserves it and transfers all three visible cells. Frame-tail
+     * insertion orders these patches after native full-map reloads. */
+    for (row = 0u; row < 3u; ++row)
+        if (changed & (1u << row))
+            NativeQueueCopy((const void *)(source + row * 32u),
+                            (void *)(destination + row * 32u), 8u);
 }
 
 void SoulAccessoryAfterInput(void *manager)
 {
-    relabel_caption(manager);
     if (manager_valid(manager))
         SoulAccessoryDisableActivation();
 }

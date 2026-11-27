@@ -146,5 +146,36 @@
     "base_output_register": "r8",
     "modifier_output_register": "r6"
   },
-  "scope": "Native emulator inventory ownership, stat effects, native writer and new-process battery-only persistence. Not physical cartridge or multiplayer acceptance."
+  "scope": "Native emulator inventory ownership, stat effects, native writer and new-process battery-only persistence. Not physical cartridge or multiplayer acceptance.",
+  "gear05_art_verification": {
+    "rom_sha256": "90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1",
+    "native_saved_battery_sha256": "d1d05ad86b92dbf2636567be333fed403c75e1a148b6b7b7a464e2b161e88a3e",
+    "before_fixture_sha256": "32bac66aae8c8e464068e72d37bb10ce0b076b9641ddb057280a585c8e899ad9",
+    "original_committed_before_after_batteries_unchanged": true,
+    "native_equipping_and_fresh_core_battery_only_reload": true,
+    "ram_item_edits": false,
+    "opaque_art_pixels_compared": 362,
+    "opaque_art_pixel_mismatches": 0,
+    "visual_menu_modes": [
+      2,
+      3,
+      4,
+      6
+    ],
+    "icon_and_cursor_alignment": "Both accessory icons/cursors share the native ACC horizontal anchor; +4 pixel alignment of old Soul entry.",
+    "native_stat_deltas": {
+      "modifier0": 13,
+      "base2": 8,
+      "base14hex": 40
+    },
+    "hp_and_forge_regressions_passed": true,
+    "external_report_sha256": "dfc3dae13ae3738313448b6cfdd03bf128edc861128b92b1f4902ad629eb8b20",
+    "scope": "Controlled complete native NPC entry for shop/bank/forge; ordinary inventory/equipping/save/cold-load use native buttons. Physical hardware and multiplayer unverified.",
+    "reopen_visibility_check": {
+      "frames": 91,
+      "visible_legacy_art_frames": 0,
+      "legacy_map_only_during_all_black_native_loading": true,
+      "external_report_sha256": "694c4665e3ee03d5b2c42e65af4930bed47f9cbf2169cab7a8ee09bdbdf25240"
+    }
+  }
 }

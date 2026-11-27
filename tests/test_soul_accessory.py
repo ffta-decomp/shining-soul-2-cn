@@ -18,13 +18,16 @@ volatile u16 SoulAccessoryHostInput[4];
 u16 SoulAccessoryHostBgControl;
 u16 SoulAccessoryHostHudBgControl;
 volatile u16 SoulAccessoryHostHudMap[64];
-u32 SoulAccessoryHostQueueCount;
-volatile u16 SoulAccessoryHostCaptionSource[3], SoulAccessoryHostCaptionDestination[3];
+u32 SoulAccessoryHostQueueCount, SoulAccessoryHostPendingRows;
+volatile u16 SoulAccessoryHostSlotSource[68], SoulAccessoryHostSlotDestination[68];
 static unsigned queues;
 void NativeQueueCopy(const void *source, void *destination, u32 bytes) {
-    assert(source == (const void *)SoulAccessoryHostCaptionSource);
-    assert(destination == (void *)SoulAccessoryHostCaptionDestination && bytes == 6);
-    memcpy(destination, source, bytes); ++queues;
+    unsigned offset = (unsigned)((const u16 *)source - (const u16 *)SoulAccessoryHostSlotSource);
+    assert(offset == 0 || offset == 32 || offset == 64);
+    assert(destination == (void *)(SoulAccessoryHostSlotDestination + offset));
+    assert(bytes == 8 && !(bytes & 3));
+    /* Match native CpuSet32 truncation instead of hiding a six-byte bug. */
+    memcpy(destination, source, (bytes >> 2) * 4); ++queues;
 }
 static u8 definitions[96][0x18C];
 static unsigned calls, selected[2], player;
@@ -89,14 +92,34 @@ int main(void) {
     SoulAccessoryHostInput[1] = 0x80; SoulAccessoryBeforeInput(manager.bytes); assert(*word(0x18) == 6);
     reset(); *word(0) = 6; held()->kind = 6; SoulAccessoryHostInput[1] = 0x20;
     SoulAccessoryBeforeInput(manager.bytes); assert(*word(0x18) == 0 && SoulAccessoryHostInput[1] == 0x20);
-    /* Exact resource guards, queue capacity, forge-mode availability and
-       idempotence: only the three native caption map cells are copied. */
+    /* Full aligned art rectangle, queue budget and native truncation. */
     reset(); *word(0) = 6; SoulAccessoryHostBgControl = 0x9A01;
-    SoulAccessoryHostCaptionSource[0] = 0; SoulAccessoryHostCaptionSource[1] = 0x4F; SoulAccessoryHostCaptionSource[2] = 0x50;
-    SoulAccessoryHostCaptionDestination[0] = 0x53; SoulAccessoryHostCaptionDestination[1] = 0x54; SoulAccessoryHostCaptionDestination[2] = 0x55;
-    SoulAccessoryHostQueueCount = 400; SoulAccessoryAfterInput(manager.bytes); assert(queues == 0);
-    SoulAccessoryHostQueueCount = 399; SoulAccessoryAfterInput(manager.bytes); assert(queues == 1);
-    SoulAccessoryAfterInput(manager.bytes); assert(queues == 1);
+    memset((void *)SoulAccessoryHostSlotSource,0xA7,sizeof SoulAccessoryHostSlotSource);
+    memset((void *)SoulAccessoryHostSlotDestination,0xA7,sizeof SoulAccessoryHostSlotDestination);
+    const u16 art[3][4]={{0,0x18A,0x18B,0},{0,0x1AA,0x1AB,0},{0,0x4F,0x50,0}};
+    const u16 old[3][4]={{0x1D5,0x1D6,0x1D7,0},{0x1F5,0x1F6,0x1F7,0},{0x53,0x54,0x55,0}};
+    for (i=0;i<3;++i) {
+        memcpy((void *)(SoulAccessoryHostSlotSource+i*32),art[i],8);
+        memcpy((void *)(SoulAccessoryHostSlotDestination+i*32),old[i],8);
+    }
+    SoulAccessoryHostQueueCount = 398; SoulAccessoryMatchSlotArt(); assert(queues == 0);
+    SoulAccessoryHostQueueCount = 397; SoulAccessoryMatchSlotArt(); assert(queues == 3);
+    assert(!memcmp((const void *)SoulAccessoryHostSlotSource,(const void *)SoulAccessoryHostSlotDestination,sizeof SoulAccessoryHostSlotSource));
+    SoulAccessoryMatchSlotArt(); assert(queues == 3);
+    /* Recover the old truncated caption, transferring its third cell. */
+    SoulAccessoryHostSlotDestination[66]=0x55; SoulAccessoryHostQueueCount=399;
+    SoulAccessoryMatchSlotArt(); assert(queues==4 && SoulAccessoryHostSlotDestination[66]==0x50);
+    /* Never partially patch an unrecognized destination/source or scene. */
+    for (i=0;i<3;++i) memcpy((void *)(SoulAccessoryHostSlotDestination+i*32),old[i],8);
+    SoulAccessoryHostSlotDestination[35]=1; SoulAccessoryHostQueueCount=0;
+    SoulAccessoryMatchSlotArt(); assert(queues==4);
+    SoulAccessoryHostSlotDestination[35]=0; SoulAccessoryHostSlotSource[66]=0x1234;
+    SoulAccessoryMatchSlotArt(); assert(queues==4);
+    SoulAccessoryHostSlotSource[66]=0x50; SoulAccessoryHostBgControl=0;
+    SoulAccessoryMatchSlotArt(); assert(queues==4);
+    SoulAccessoryHostBgControl=0x9A01; *word(0)=1;
+    SoulAccessoryMatchSlotArt(); assert(queues==4);
+    *word(0)=4; SoulAccessoryMatchSlotArt(); assert(queues==7);
     /* Static HUD removal authenticates layout and all six cells before
        writing. Other HP/SP/blink cells survive byte-for-byte. */
     for (i = 0; i < 64; ++i) SoulAccessoryHostHudMap[i] = 0xF001 + i;

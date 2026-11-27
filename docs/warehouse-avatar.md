@@ -155,6 +155,6 @@ The paired full-frame comparison changed 116 pixels, all within `(166..173,
 colors outside these rectangles were identical. These are emulator/runtime
 results for two test characters, not a claim of all 144 appearances being
 visually accepted in gameplay or of physical cartridge/multiplayer acceptance.
-Only [three authorized screenshots](screenshots/manifest.json) are copied into
-the source project; font atlases, raw sprite/palette resources, captures of
+The [three authorized warehouse screenshots](screenshots/manifest.json) are
+copied into the source project; font atlases, raw sprite/palette resources, captures of
 failed experiments and diagnostic memories stay external.

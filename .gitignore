@@ -29,3 +29,5 @@ __pycache__/
 !docs/screenshots/warehouse-owner-2.png
 !docs/screenshots/warehouse-five-pages.png
 *.ss1
+!docs/screenshots/gear-accessory-empty.png
+!docs/screenshots/gear-accessory-equipped.png

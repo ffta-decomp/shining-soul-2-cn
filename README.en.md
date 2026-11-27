@@ -4,17 +4,23 @@ Two independent feature patches target the original **PGCG + suni007 Simplified
 Chinese repair edition**. **Build either directly from that input; do not stack
 them.** The warehouse browser preserves each character's own bank.
 
-## GEAR03: HP bars, soul forging and two accessories
+## GEAR05: HP bars, soul forging and two accessories
 
 - Enemy overhead bars follow native HP.
 - Forge with a weapon in slot 1, an empty slot 2 and a soul in slot 3. Confirming consumes the soul and adds its level to weapon +N, up to 20. Overflow and cancellation consume nothing; the recipe charges no additional gold.
 - The former soul equipment position becomes a second accessory slot. Both accessories contribute effects; soul activation and its HUD gauge are disabled. An existing equipped soul can be returned to the bag for forging.
+- Both accessory positions reuse the native accessory background and ACC caption. Item icons, pickup hands and cursor anchors align consistently across inventory, shop, bank and forge screens.
 
-Specified emulator routes passed HP-bar, successful/refused/canceled forging,
-native equipment/effect and native-save/fresh-process battery-load checks.
+GEAR05 repeated the cold HP route, positive soul forging, native artwork and
+equipment/effects, and native-save/fresh-process battery-load checks. Refusal
+and cancellation have prior emulator evidence and current actual-C tests.
 Rare forge inputs are explicitly controlled test items. Other weapon bytes,
 gold and the forging accumulator remain unchanged. See [forging](docs/soul-forging-plan.md),
 [accessories](docs/soul-accessory.md) and [HP evidence](docs/emulator-testing.md).
+
+![Matching empty accessory slots](docs/screenshots/gear-accessory-empty.png)
+
+![Two equipped accessories and alignment](docs/screenshots/gear-accessory-equipped.png)
 
 ## Independent warehouse browser
 
@@ -70,10 +76,10 @@ replay. Baseline mode is byte-identical. Recorded SHA-256 identities:
 | Version | SHA-256 |
 | --- | --- |
 | Original repair input, 32 MiB / AU2J | `45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989` |
-| GEAR03 | `5812113d179fb1fd858ff30273a227249bf8fb2c64f4cb43eabb7b641f67200e` |
+| GEAR05 | `90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1` |
 | Warehouse avatar 08 | `3c264e38053a03b89a3cb5ec6a785e4b35e54df79dbafdbf4037b49eade9795f` |
 
-The 51 host tests cover construction, resource bounds, item and bank policies.
+The 53 host tests cover construction, resource bounds, item and bank policies.
 Avatar preparation additionally checks all 9 classes × 16 colors against the
 actual ROM: 144 combinations. These checks do not establish rendered gameplay,
 battery persistence or hardware acceptance. Other maps, bosses, every equipment
@@ -90,7 +96,7 @@ arbitrary captures or built patches belong in Git or source archives. The
 owner explicitly authorized two narrow exceptions:
 
 - Generated test batteries only under `tests/fixtures/soul-forge/`, `soul-accessory/` and `warehouse-browser/`, with manifests. They contain no existing user progress; test copies and preserve originals.
-- The three selected real README screenshots listed under `docs/screenshots/`, with provenance. This does not authorize other captured game content or resource assets.
+- The five selected real README screenshots listed under `docs/screenshots/`, with provenance. This does not authorize other captured game content or resource assets.
 
 The original PGCG translation retains separate comparison profiles. Historical
 candidates, original test batteries and their evidence remain distinct.

@@ -71,6 +71,7 @@ void HealthbarDraw(void)
 {
 #ifdef SOUL_ACCESSORY_ENABLED
     SoulAccessoryClearSoulHud();
+    SoulAccessoryMatchSlotArt();
 #endif
     u32 pool = WORD(ENEMY_POOL);
     u32 mask = WORD(ENEMY_MASK);
