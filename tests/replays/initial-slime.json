@@ -1,0 +1,250 @@
+{
+  "schema": "ss2-native-replay-v1",
+  "description": "Cold boot; default Warrior Alex; first forest slime, naturally dealt damage. No input save or RAM edits.",
+  "stages": [
+    {
+      "name": "boot",
+      "steps": [
+        {
+          "frames": 1200,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "title-start",
+      "steps": [
+        {
+          "frames": 3,
+          "keys": 8
+        },
+        {
+          "frames": 180,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "slot-menu",
+      "steps": [
+        {
+          "frames": 3,
+          "keys": 1
+        },
+        {
+          "frames": 120,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "slot-confirm",
+      "steps": [
+        {
+          "frames": 3,
+          "keys": 1
+        },
+        {
+          "frames": 120,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "class-load",
+      "steps": [
+        {
+          "frames": 3,
+          "keys": 1
+        },
+        {
+          "frames": 520,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "class-details",
+      "steps": [
+        {
+          "frames": 3,
+          "keys": 1
+        },
+        {
+          "frames": 300,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "class-color",
+      "steps": [
+        {
+          "frames": 3,
+          "keys": 1
+        },
+        {
+          "frames": 300,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "name-keyboard",
+      "steps": [
+        {
+          "frames": 3,
+          "keys": 1
+        },
+        {
+          "frames": 300,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "name-confirm",
+      "steps": [
+        {
+          "frames": 3,
+          "keys": 8
+        },
+        {
+          "frames": 300,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "opening",
+      "steps": [
+        {
+          "frames": 3,
+          "keys": 1
+        },
+        {
+          "frames": 1200,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "opening-skip",
+      "steps": [
+        {
+          "frames": 3,
+          "keys": 8
+        },
+        {
+          "frames": 600,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "intro-advance",
+      "steps": [],
+      "groups": [
+        {
+          "repeat": 25,
+          "input": [
+            [
+              3,
+              1
+            ],
+            [
+              60,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "enemy-full",
+      "steps": [],
+      "groups": [
+        {
+          "repeat": 35,
+          "input": [
+            [
+              3,
+              1
+            ],
+            [
+              90,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "approach",
+      "steps": [
+        {
+          "frames": 20,
+          "keys": 16
+        },
+        {
+          "frames": 30,
+          "keys": 0
+        },
+        {
+          "frames": 1200,
+          "keys": 0
+        },
+        {
+          "frames": 3,
+          "keys": 1
+        },
+        {
+          "frames": 900,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "enemy-hit-1",
+      "steps": [
+        {
+          "frames": 60,
+          "keys": 2
+        },
+        {
+          "frames": 10,
+          "keys": 0
+        },
+        {
+          "frames": 180,
+          "keys": 128
+        },
+        {
+          "frames": 10,
+          "keys": 0
+        }
+      ]
+    },
+    {
+      "name": "enemy-hit-2",
+      "steps": [
+        {
+          "frames": 16,
+          "keys": 64
+        },
+        {
+          "frames": 10,
+          "keys": 0
+        },
+        {
+          "frames": 60,
+          "keys": 1
+        },
+        {
+          "frames": 30,
+          "keys": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "ss2-native-replay-v1",
+  "description": "Apply to the explicit enemy-hit-2 state: action ring, full status menu and return to field.",
+  "stages": [
+    {
+      "name": "action-ring",
+      "steps": [{"frames": 3, "keys": 8}, {"frames": 120, "keys": 0}]
+    },
+    {
+      "name": "status-menu",
+      "steps": [{"frames": 3, "keys": 1}, {"frames": 120, "keys": 0}]
+    },
+    {
+      "name": "menu-resume",
+      "steps": [{"frames": 3, "keys": 2}, {"frames": 120, "keys": 0}]
+    },
+    {
+      "name": "enemy-dead",
+      "steps": [],
+      "groups": [{"repeat": 5, "input": [[60, 1], [30, 0]]}]
+    }
+  ]
+}

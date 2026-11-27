@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pgcg-suni007-tc",
+  "description": "Traditional Chinese repair edition; comparison only.",
+  "rom": {"sha256": "9c8a4824c994617173817065f99dc13d1c774a8b2f6b2f48630829eedaedd346", "size": 33554432},
+  "sources": ["engine/patch.c"],
+  "bindings": {},
+  "hooks": []
+}

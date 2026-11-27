@@ -1,0 +1,20 @@
+# Private inputs and generated game resources must stay outside this project.
+*.gba
+*.bin
+*.rom
+*.sav
+!tests/fixtures/soul-forge/before.sav
+!tests/fixtures/soul-forge/after.sav
+*.srm
+*.state*
+*.zip
+*.7z
+*.rar
+*.bps
+private/
+local/
+captures/
+extracted/
+__pycache__/
+.pytest_cache/
+.DS_Store

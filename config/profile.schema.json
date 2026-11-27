@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shining Soul II pinned ROM build profile",
+  "type": "object",
+  "required": ["schema", "id", "rom"],
+  "properties": {
+    "schema": {"const": 1},
+    "id": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "rom": {
+      "type": "object",
+      "required": ["sha256", "size"],
+      "properties": {
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "size": {"$ref": "#/$defs/integer"}
+      }
+    },
+    "sources": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^engine/"}},
+    "defines": {"type": "object", "additionalProperties": {"$ref": "#/$defs/integer"}},
+    "bindings": {
+      "description": "Absolute DATA symbols only. Never bind a C function declaration to a numeric address: GNU ld may generate an ARMv4T-unsafe interworking veneer. Native calls require a correctly typed ARM/Thumb ASM export with explicit BX interworking. Odd ROM-range values are rejected; even values must also not represent function imports.",
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/integer"}
+    },
+    "payload": {
+      "description": "Required for patch mode. A fill pattern alone does not prove this reservation is unused.",
+      "type": "object",
+      "required": ["offset", "size", "expected_fill", "evidence"],
+      "properties": {
+        "offset": {"$ref": "#/$defs/integer"},
+        "size": {"$ref": "#/$defs/integer"},
+        "expected_fill": {"$ref": "#/$defs/integer"},
+        "evidence": {"type": "string", "minLength": 1}
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "offset", "expected", "purpose"],
+        "properties": {
+          "kind": {"enum": ["bytes", "pointer32"]},
+          "offset": {"$ref": "#/$defs/integer"},
+          "expected": {"$ref": "#/$defs/bytes"},
+          "data": {"$ref": "#/$defs/bytes"},
+          "symbol": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+          "thumb": {"type": "boolean"},
+          "state": {"enum": ["arm", "thumb"]},
+          "purpose": {"type": "string", "minLength": 1}
+        },
+        "allOf": [
+          {"if": {"properties": {"kind": {"const": "bytes"}}}, "then": {"required": ["data"]}},
+          {"if": {"properties": {"kind": {"const": "pointer32"}}}, "then": {"required": ["symbol", "thumb"]}}
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "integer": {"oneOf": [{"type": "integer"}, {"type": "string", "pattern": "^(0x[0-9a-fA-F]+|[0-9]+)$"}]},
+    "bytes": {"type": "string", "pattern": "^([0-9a-fA-F]{2}\\s*)+$"}
+  }
+}

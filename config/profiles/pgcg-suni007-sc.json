@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pgcg-suni007-sc",
+  "description": "Simplified Chinese PGCG + suni007 repair edition; preferred investigation baseline.",
+  "rom": {"sha256": "45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989", "size": 33554432},
+  "sources": ["engine/patch.c"],
+  "bindings": {},
+  "hooks": []
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pgcg-sc",
+  "description": "Original Simplified Chinese PGCG translation; comparison and baseline mode.",
+  "rom": {"sha256": "8a7ebaa88682995fd7bf1bf8dc8e77a3f4fc4a9893a7639af953c553821d9ab9", "size": 16777216},
+  "sources": ["engine/patch.c"],
+  "bindings": {},
+  "hooks": []
+}

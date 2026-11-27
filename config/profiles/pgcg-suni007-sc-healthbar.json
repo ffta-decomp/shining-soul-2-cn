@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "pgcg-suni007-sc-healthbar-prototype",
+  "description": "Enemy HP bars for the pinned Simplified Chinese repair edition; initial-slime prototype.",
+  "rom": {"sha256": "45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989", "size": 33554432},
+  "sources": ["engine/enemy_hp_bridge.s", "engine/healthbar_draw.c"],
+  "payload": {
+    "offset": "0x1000100",
+    "size": "0x4000",
+    "expected_fill": 0,
+    "evidence": "Prototype reservation in authenticated zero-filled expansion, separated from existing repair spans 0x1000000..0x1000027 and 0x1000040..0x100005f. Existing startup and repair entry points remain intact. Requires exact-candidate cold-route emulator regression; global absence of computed references remains unproven."
+  },
+  "bindings": {},
+  "hooks": [
+    {"kind": "bytes", "offset": "0x8b18", "expected": "10b50648", "data": "00480047", "state": "thumb", "purpose": "Absolute Thumb jump at native frame sprite-queue renderer entry"},
+    {"kind": "pointer32", "offset": "0x8b1c", "expected": "0468002c", "symbol": "EnemyHpFrameBridge", "thumb": true, "purpose": "Far target literal; bridge replays the complete original queue walker before appending health bars"}
+  ]
+}

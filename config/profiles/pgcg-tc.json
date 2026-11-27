@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pgcg-tc",
+  "description": "Original Traditional Chinese PGCG translation; comparison only.",
+  "rom": {"sha256": "965059ae11fccc621f6fd06fa39005d908ae93254f1a565c8e90e7656491fc0c", "size": 16777216},
+  "sources": ["engine/patch.c"],
+  "bindings": {},
+  "hooks": []
+}

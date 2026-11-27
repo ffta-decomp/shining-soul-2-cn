@@ -1,0 +1,14 @@
+{
+  "schema": "ss2-native-replay-v1",
+  "description": "Apply to the explicit enemy-hit-1 state: one natural attack reduces the initial slime from 50 to 42 HP. The one-frame capture changes native RNG timing relative to the uninterrupted cold route.",
+  "stages": [
+    {
+      "name": "before-hit",
+      "steps": [{"frames": 1, "keys": 0}]
+    },
+    {
+      "name": "after-hit",
+      "steps": [{"frames": 16, "keys": 64}, {"frames": 10, "keys": 0}, {"frames": 60, "keys": 1}, {"frames": 30, "keys": 0}]
+    }
+  ]
+}
