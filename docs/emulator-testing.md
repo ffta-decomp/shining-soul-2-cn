@@ -1,129 +1,98 @@
-# Native emulator testing
+# Emulator acceptance and repeatable checks
 
-The test runner uses an explicit, already built mGBA static library. It does
-not launch or control a shared GUI emulator, rebuild a dependency, discover
-saves, or modify the input ROM. All binaries, saves, states, memory dumps and
-captures must be written outside this source project.
+GEAR05 and warehouse09 are accepted **independently**, against the repaired SC
+baseline `45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989`.
+A merged patch and title Info UI are not implemented/accepted by these results.
 
-## Build the command probe
-
-```sh
-python3 tools/build_native_probe.py \
-  --mgba-include /explicit/mgba/include \
-  --mgba-generated-include /explicit/mgba-build/include \
-  --mgba-library /explicit/mgba-build/libmgba.a \
-  --output-dir /external/probe-build
-```
-
-The build report records source, compiler, emulator library, headers, compiler
-arguments and final probe hashes. The command driver supports bounded ordinary
-button events, explicit state loading/saving, framebuffer and memory captures,
-and instruction-address register tracing. Memory writes are available for
-investigation but are not used by the checked-in replay routes.
-
-## Cold-boot route
-
-```sh
-python3 tools/native_replay.py \
-  --probe /external/probe-build/native-probe \
-  --rom /explicit/fixed-sc.gba \
-  --route tests/replays/initial-slime.json \
-  --core-library /explicit/mgba-build/libmgba.a \
-  --output-dir /external/cold-baseline
-```
-
-This route starts without an input save or state, selects the default Warrior
-Alex, skips the initial movie through normal Start input and reaches the first
-forest slime. The original fixed Simplified Chinese ROM was validated over
-12,529 frames. The `enemy-full`, `enemy-hit-1` and `enemy-hit-2` snapshots have
-native enemy HP 60, 50 and 40 respectively, with maximum HP 60. These are natural
-combat outcomes, without memory writes.
-
-The exact Japanese-ROM layout was checked independently from the European
-decompilation: enemy pool pointer `0x030057B4`, active mask `0x030057BC`, actor
-stride `0x454`, current HP at actor `+0x5C`, maximum HP at `+0x1D6`. The initial
-slime actor is `0x020076E0` in this route. Do not reuse European cheat addresses.
-
-## Paired and negative cases
-
-Use `tests/replays/paired-hit.json` with an explicitly selected `enemy-hit-1.ss1`
-to compare the same pre-hit scene on baseline and candidate. It captures HP
-50 followed by a natural hit to 42. The extra one-frame pre-hit capture changes
-the native RNG timing relative to the uninterrupted cold route, so its damage
-is 8 rather than 10. State input identity is recorded separately
-from the candidate ROM identity. This paired test does not replace cold boot.
-
-Use `tests/replays/menu-resume.json` with the explicit `enemy-hit-2.ss1` to open
-the action ring, enter the status screen, return to the field and defeat the
-slime. The active mask remains 1 briefly after current HP becomes 0; overlays
-must check current HP as well as the mask. The status screen hides world actors;
-the action ring leaves them visible.
-
-Every replay report pins the selected ROM, driver, driver and replay sources,
-route, command stream, optional input state and optional emulator library.
-Captured PNGs are native 240 by 160 frames; state, EWRAM, IWRAM, OAM, display
-registers, OBJ palette and OBJ VRAM are available for pixel and memory checks.
-The runner reports a capture rather than declaring gameplay acceptance: the
-review must still verify expected HP values, bar width and placement, menu
-suppression, enemy death and the exact candidate hash.
-
-## Accepted prototype 03
-
-Candidate ROM SHA-256:
-`0ab13ade156f964f998d0c631950a0996fa85e94f0e22016451c6afb1fbfe826`.
-Payload size is 3,752 bytes; 2,247 bytes differ from the pinned repair image.
-The only writes are the eight-byte frame hook and the payload at `0x01000100`.
-Existing repair fragments remain byte-identical. A second build reproduced
-payload, ROM and BPS bytes exactly.
-
-| Native case | Observed result |
+| Profile | Accepted ROM SHA-256 |
 | --- | --- |
-| Cold start, 12,529 frames | Baseline and candidate enemy HP are both 60, 50, 40; max stays 60 |
-| Full/damaged bar | Green fill is 24, 20, 16 pixels wide, each three rows high |
-| Scene preservation | Each combat capture changes exactly 130 pixels, all inside the 26x5 bar rectangle |
-| Paired pre-hit state | Both baseline and candidate take the natural 50-to-42 hit |
-| Status menu | No bar; candidate framebuffer is byte-identical to baseline |
-| Field return | Bar reappears with the same current/max HP |
-| Natural death | HP reaches zero; no bar; framebuffer equals baseline |
-| Emulator logs | No stderr output on the three accepted replay routes |
+| GEAR05, `pgcg-suni007-sc-enhancements.json` | `90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1` |
+| Warehouse09, `pgcg-suni007-sc-warehouse-browser.json` | `f1d4eb3672ed0279dd4ea2e6d1665856470b5ff066fed2ef730ea50c6a37d6c4` |
 
-The native action ring can cover part of the bar, preserving native UI draw
-ordering. The first frame after loading an explicit baseline state can still
-show that state's prior OAM/upload pipeline; cold-start and settled paired
-frames provide acceptance evidence.
+## Short verification procedure
 
-Private reports are under the owner's external analysis directory:
-`cold-route-candidate03/report.json`, `paired-candidate03/report.json`,
-`menu-candidate03/report.json` and `candidate03-runtime-check.json`.
-The selected probe/core/source/route/state identities are recorded there.
+1. Build the chosen profile with an explicitly supplied, hash-matched ROM.
+   Keep ROMs, build output and diagnostic captures external. Compare repeated
+   ROM/payload/BPS outputs; check BPS replay against the exact input.
+2. Run the actual-C policy/renderer/storage tests. Use `tools/build_native_probe.py`
+   with explicit mGBA include/generated-include/library paths; use
+   `tools/native_replay.py` with explicit probe, ROM, route and output directory.
+   `tests/replays/initial-slime.json` is the natural first-enemy route.
+3. For persistence, pass the matching battery through `--save-in`, use native
+   buttons to save/quit, then start a **new process** with only ROM and saved
+   battery. Read back items and native checksums without state or RAM edits.
+4. Pin ROM, probe, core library, route/commands and battery hashes. Inspect
+   rendered frames as well as memory. A generated capture is not acceptance.
 
-The prototype borrows palette 8's observed green/dark colors without modifying
-palette RAM. It skips drawing if a scene replaces those colors. Other maps,
-bosses, actor invisibility/spawn blinking, physical cartridge behavior, battery
-reload and multiplayer are not accepted by these tests.
+A `.ss1` holds CPU/RAM, not this probe's battery backing store. Continuing a
+fixture in another process still requires explicit matching `--save-in`.
+Warehouse enlarges the character heap; use fresh-core old-format SAV boot,
+not an unpatched or older-context memory state. Snapshot compatibility and
+battery compatibility are separate properties.
 
-## Battery persistence and controlled fixtures
+## GEAR05 positive and negative cases
 
-A `.ss1` RAM snapshot is not a battery image in this command driver. Every
-separate invocation that continues a saved fixture must explicitly pass the
-corresponding `--save-in` battery, even when it also loads a state. Otherwise
-Flash contents can revert while RAM appears correct. Input batteries are copied
-into an isolated backing store before reset; original files are never edited.
+| Check | Accepted result / refusal |
+| --- | --- |
+| Enemy HP | Natural first-slime route: HP 60→50→40, max 60, corresponding shortening bars; HP regression repeated on GEAR05 |
+| Visibility | No bar on hidden status-screen actors or dead/zero-HP actors; normal field/menu return restores valid bars |
+| Accessory UI | New slot and native ACC share full background, label and aligned item/cursor anchors in inventory/shop/bank/forge modes 2/3/4/6 |
+| Two rings | Native UI equipped IDs 41/40; save and fresh-core load retained both and additive deltas: modifier offset 0 +13, base offset 2 +8, base offset `14` hex +40 |
+| Legacy Soul | Existing kind 7 stays removable and inert; a new Soul cannot be placed into the accessory slot |
+| Forging | +3 weapon + level-2 Soul gives +5; all other 15 weapon bytes, gold 400 and accumulator 20,000 unchanged; Soul consumed |
+| Refusals | Wrong slots/types, invalid IDs/metadata, nonempty middle/currency/held input and enhancement overflow leave items unchanged |
+| Repeated/cancel input | No/B cancels, stale pending state refuses, repeated confirmation cannot consume twice; held Right admission is latched until release |
+| Native paths | Ordinary ore forging/RNG and native save paths retained; exact GEAR05 artwork, HP and ordinary save/cold regressions passed |
 
-Persistence acceptance uses the native in-game save command followed by a new
-emulator process loading only the exact candidate ROM and resulting battery.
-No state or memory writes are allowed during that cold-load check. Manifests
-record candidate/core/driver identities and distinguish setup injections, native
-button transactions, battery writers and cold readers. The authorized fixture
-index is [here](../tests/fixtures/README.md).
+The committed [forge fixtures](../tests/fixtures/soul-forge/manifest.json) retain
+forge02 provenance. A separate exact-GEAR03 writer reused its positive-result
+CPU/RAM fixture with explicit battery input, collected the result through native
+buttons, saved, then cold-loaded battery only: +5, consumed Soul, unchanged
+other weapon bytes/gold/accumulator. Do not relabel those files as GEAR05
+forged-result battery proof. GEAR05's forging UI/result and its accessory
+save/cold checks are independent newer results. See the
+[accessory manifest](../tests/fixtures/soul-accessory/manifest.json).
 
-The probe also exposes bounded `untilpc`, register substitution and `watchmem`
-commands for explicitly controlled investigations. A directly invoked native
-menu initializer is not evidence of natural NPC navigation or correct UI setup.
-Reports must identify that boundary and independently inspect final native
-frames before claiming visual acceptance.
+## Warehouse09 positive and negative cases
 
-The warehouse browser increases the character heap allocation. Never load an
-unpatched-ROM memory snapshot into it as a compatibility test; start with an
-original-format battery in a fresh core. The runtime rejects undersized legacy
-character allocations before touching its appended context.
+The [warehouse manifest](../tests/fixtures/warehouse-browser/manifest.json)
+pins before SAV `deeeb21b2b576b0acd05a1e950181c96a762d5b9f110d50e3d178e70bf12fb8d`
+and after SAV `6436e5db9efcaa64398723d89287f765557ad53bce782d7c9b749e3dc343c985`.
+Both test roles were created and saved in the original native format. A fixture
+currency edit funded the second page. Final entry cold-booted the exact patched
+ROM, changed a nearby NPC callback/position, then used actual A to run the full
+native bank lifecycle. This is a **controlled NPC fixture**, not natural walking
+to the bank or a direct menu-initializer call.
+
+Role A deposited food into B's warehouse and withdrew B's herb. Native Save
+followed; two independent fresh cores loaded A and B from the same result SAV.
+Items and one/two-page capacities matched. Foreign non-bank primary bytes,
+its associated sector and unrelated sectors stayed byte-identical.
+
+| Additional branch | Result / scope |
+| --- | --- |
+| Owner/page UI | Actual portraits for Warrior/Magic-user, owner digits 1/2, all native page capacities 1..5; indicator does not cover item cells |
+| Ownership | Bank-held item cannot cross owners; bag-held deposit can; uncreated slots skipped; foreign page purchase refused |
+| Conflicting keys | Owner navigation consumes simultaneous A/B/direction, avoiding mutation of the next owner |
+| Unsaved edits | Closing without Save leaves exported battery identical; fresh-process restart discards pending RAM edits. Explicit in-game NoSave menu not tested |
+| Failure paths | Host tests reject allocation failure, stale/invalid owner, checksum/verify failure and palette/OAM/queue exhaustion without unsafe fallback |
+| Resource variants | Actual-ROM bounds/preparation checked for 9 classes×16 palettes =144 combinations; only selected appearances visually tested in-game |
+
+Historical revision08 pixel comparison confined changes to the indicator.
+Revision09 shifts both components two pixels left to `(164,60)` / `(164,80)`;
+its exact-candidate screenshots, transfers/save and both-role cold reload were
+repeated. [Curated screenshots](screenshots/README.md) and their manifest identify
+which image belongs to which version; older evidence is not renamed.
+
+Runtime memory snapshots measured 49,740 free payload bytes in visible bank,
+48,524 after the first foreign mutation: exactly 1,200 payload plus a 16-byte
+heap header. The character allocation is `EAC`. These are snapshots, not a
+whole-game peak. `tools/inspect_heap.py` validates explicit RAM dumps; one
+baseline has odd trailing boundary `0203FF01`, reported as an anomaly rather
+than silently normalized. Host failure tests do not prove physical Flash
+recovery. Multi-sector power-loss atomicity, hardware cartridges and multiplayer
+remain unverified.
+
+Build, host policy, rendered frames, native battery persistence and physical
+hardware are distinct acceptance gates. See [implementation](implementation-handoff.md)
+for bounds and [distribution](distribution.md) for permitted fixture/capture scope.

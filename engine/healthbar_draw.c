@@ -4,7 +4,7 @@
 #include "soul_accessory.h"
 #endif
 
-/* Verified AU2J PGCG native layout. See docs/enemy-hp-trace.md. */
+/* Verified AU2J PGCG native layout. See docs/implementation-handoff.md. */
 #define WORD(address) (*(volatile u32 *)(address))
 #define HALF(address) (*(volatile u16 *)(address))
 #define ENEMY_POOL 0x030057B4u

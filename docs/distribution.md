@@ -1,26 +1,34 @@
-# Source distribution boundary
+# Source and distribution boundary
 
 Public source target: https://github.com/ffta-decomp/shining-soul-2-cn
 
-The repository contains authored C/ASM, build/analysis tools, profiles, tests,
-implementation research and five explicitly authorized gameplay screenshots.
-The owner separately authorized the six generated test battery files for public
-distribution on 2026-11-28. They contain controlled fixture characters, not an
-existing user's progress; each before/after identity and origin is documented.
+The repository distributes authored C/ASM, tools, profiles, tests and concise
+implementation notes. ROM inputs are supplied separately and authenticated by
+full SHA-256. Generated BPS/IPS files and ROMs stay external.
 
-No original or modified ROM, generated BPS/IPS, archive of game resources,
-extracted font/glyph/palette/graphics, emulator state or memory dump is included.
-ROM inputs must be supplied separately and are authenticated by full SHA-256.
-External evidence paths in historical notes describe local analysis artifacts;
-they are not downloadable assets or bundled dependencies.
+Two narrow owner-authorized exceptions apply:
 
-Before publication, every local Git blob was inspected, including unreachable
-objects and paths across all refs. There were 161 blobs totaling 1,266,789 bytes;
-the largest was 65,536 bytes, an authorized test SAV. No prohibited resource
-extension, GBA cartridge logo signature or private-key/token signature was
-found. GitHub Releases and Actions artifact inventories were empty. The full
-machine-readable audit remains in the private local analysis directory.
+- Five selected gameplay screenshots illustrate the README; identities and
+  provenance are in [screenshots](screenshots/README.md). This does not authorize
+  arbitrary captures, font atlases or resource dumps.
+- Six generated test battery SAVs were explicitly authorized for public
+  distribution on 2026-11-28. They contain dedicated fixture characters, not
+  an existing user's progress. See the [forge](../tests/fixtures/soul-forge/manifest.json),
+  [accessory](../tests/fixtures/soul-accessory/manifest.json) and
+  [warehouse](../tests/fixtures/warehouse-browser/manifest.json) manifests.
 
-Keep explicit staging and full-history audits for later distributions. A
-`.gitignore` rule alone does not remove an asset already present in history.
-Never attach ROMs or private resource packs to Releases or CI artifacts.
+Do not include original/modified ROMs, game-resource packs, extracted text,
+fonts, glyph maps, palettes/graphics, emulator states or RAM dumps. Local
+external evidence paths are provenance references, not bundled downloads.
+Independently licensed inputs require pinned sources and license notices;
+local access alone does not establish redistribution rights.
+
+Before publishing, inspect explicit staged paths and all Git blobs across refs
+and unreachable history for forbidden resources and secrets. Check Releases
+and CI artifacts too. `.gitignore` does not remove previously tracked/history
+assets. An earlier full-history audit found no prohibited assets; repeat it
+for each new distribution rather than treating that snapshot as a guarantee.
+
+Publish independent GEAR and warehouse profiles with their own baseline/hash
+requirements. They cannot be stacked. A combined patch remains pending review;
+no combined artifact or acceptance should be advertised.

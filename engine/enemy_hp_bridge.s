@@ -1,7 +1,7 @@
 /* Fixed simplified-Chinese AU2J profile only.
  * Replace the first eight bytes of 0x08008B18 with an absolute Thumb jump to
  * EnemyHpFrameBridge. This replays that complete native queue walker before
- * appending the health bars. See docs/enemy-hp-trace.md for the byte evidence.
+ * appending the health bars. See docs/implementation-handoff.md for the byte evidence.
  */
 .syntax unified
 .cpu arm7tdmi

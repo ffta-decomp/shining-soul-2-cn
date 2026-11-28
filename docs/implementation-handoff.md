@@ -1,165 +1,164 @@
-# GEAR implementation handoff
+# Implementation handoff
 
-This is the source-level entry point for the second accessory and soul-forging
-features. The current profile is
-[`pgcg-suni007-sc-enhancements.json`](../config/profiles/pgcg-suni007-sc-enhancements.json),
-GEAR05 ROM SHA-256
-`90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1`.
-Input is the pinned repaired SC AU2J ROM; every address below is JP-derived,
-not an EU address. The separate warehouse profile is independent.
+GEAR05 and warehouse09 are **separate patches of the repaired Simplified Chinese
+baseline**. Do not stack them. A combined patch remains a proposal awaiting
+review; it has no combined-runtime acceptance. Exact hashes and test limits are
+in [emulator testing](emulator-testing.md); base changes are in
+[ROM structure](rom-structure.md).
 
-## Files and shared native record
+## Native interfaces shared by the implementations
 
-| Responsibility | Source |
+Addresses below are actual JP-derived SC bindings, not EU source addresses.
+Typed Thumb imports use an odd target and `BX`; bridges preserve overwritten
+instructions, native registers and exact SP, aligning SP to eight bytes for C.
+
+| Binding | Address / layout |
 | --- | --- |
-| Second-slot admission, activation suppression, property calculation and artwork | [soul_accessory.c](../engine/soul_accessory.c) |
-| Native stat/activation Thumb bridges | [soul_accessory.s](../engine/soul_accessory.s) |
-| Forge preflight and transaction state machine | [soul_forge.c](../engine/soul_forge.c) |
-| Shared inventory-input wrapper and native removal import | [soul_forge_bridge.s](../engine/soul_forge_bridge.s) |
-| Record definition and constants | [soul_forge_native.h](../engine/include/soul_forge_native.h) |
+| Active character / menu manager pointers | `03003580` / `03006500` |
+| Item record | 16 bytes: u16 kind/id/modifier at `+0/+2/+4`; u8 enhancement/grade/status/active at `+6/+7/+8/+9` |
+| Newly pressed / held / directional repeat | `030013C4` / `030013AC` / `030013A8` |
+| Repeat timer, not a key buffer | `030013C0` |
+| Shared menu input | `0807CA00` |
+| Native sprite walk / frame-tail hook | `08008B18` |
+| Shadow OAM / count / tile cursor / OBJ base | `030013D0` / `03002954` / `03002958` / `0300295C` |
+| QueueCopy / queue count | `08001348` / `030023F8`, capacity 400 |
 
-Each native item occupies 16 bytes. Kind/id/modifier are u16 at `+0/+2/+4`;
-`+6` is the u8 numeric enhancement, `+7` grade, `+8` status and `+9` active.
-The remaining bytes remain native payload. These features add no item/save
-field, no new Flash layout and no persistent heap allocation.
+QueueCopy ultimately uses CpuSet32: copy sizes must be multiples of four.
+A six-byte request copies only four bytes. Sources must stay alive until the
+native VBlank queue consumes them. OAM appenders preserve attribute 3, which
+shares affine-matrix storage, and refuse exhausted OAM/tile/queue budgets.
 
-## Second accessory: storage and calculation
+## GEAR: health bars, second accessory and Soul forging
 
-The character pointer is at `03003580`. Original Soul record `character+138`
-is repurposed; original accessory `+148` stays in place. New placement requires
-kind 6 and ID below 96. Existing kind-7 equipped souls retain identity and can
-be picked up into the bag; new Soul placement is refused. The input service
-keeps native pickup/place/swap ownership and modifies only working input
-buffers, never the physical debounce source.
+Health bars read five enemy slots of stride `454` hex: pool pointer
+`030057B4`, active mask `030057BC`, current/max HP `+5C/+1D6`, team `+1DC`,
+Q8 coordinates `+14/+18`. The renderer checks positive HP, enemy team and native
+visibility/death state; active-mask membership alone outlives death briefly.
+`0800B570` projects world coordinates. Menu/scene gates suppress hidden actors.
+The original native walk runs before patch OAM submission.
 
-Original Soul-template stat lookup is skipped at `0801B81A`. The native ring
-stage at `0801BB00` enters `SoulAccessoryStatsBridge`, passing the original ring
-definition, base-stat buffer, modifier buffer and optional preview item.
-Definitions are at `083A3084 + id*18C`; their native property data begins at
-`+178`. The C service applies each valid definition exactly once using native
-`0801AE64`, sharing the same buffers:
+The old Soul equipment record at character `+138` becomes a second accessory;
+the original accessory remains at `+148`. New placement accepts kind 6, ID <96.
+Existing kind-7 Souls remain intact, inert and removable to the bag. No SAV
+field is added. Derived activation bytes/charge and the unsafe Soul-ID HUD
+lookup are disabled; the static SOUL gauge is cleared only on its exact native
+BG0 signature, leaving HP/SP cells unchanged.
 
-```text
-existing base stats and other native equipment contributions
-apply(original accessory definition, stats, modifiers)
-apply(second accessory definition, stats, modifiers)
-continue native downstream caps and derived-stat calculation once
-```
+At `0801B81A` the original Soul stat path is skipped. At `0801BB00` the bridge
+applies the original ring and second ring exactly once through `0801AE64`,
+before native caps/derived calculations. Ring definitions are
+`083A3084 + id*18C`, properties at `+178`. Slot-5/6 previews replace the
+appropriate ring while retaining the other. Additive effects were traced for
+rings 40/41; this is not exhaustive acceptance of every special-effect pair.
 
-Additive fields consequently accumulate. This patch introduces no separate
-percentage multiplier or final-panel adjustment. Special effects, percentages,
-flags, widths and combination behavior remain whatever the native routine
-implements; two calls alone do not prove every special-effect pair stacks.
-Ordering is original accessory, then second accessory. Full special-effect
-combination coverage remains outstanding.
+Artwork uses native ACC tiles, not extracted assets. With BG2 control `9A01`,
+copy three eight-byte rows `0600D2C0→0600D1C0`, `D300→D200`, `D340→D240`.
+These are tile rectangles `(0,11)→(0,7)`, width 4, height 3. Authenticate every
+source/destination row and reserve up to three queue entries (count <=397).
+After native rendering, scan pending map writes and reappend affected rows
+when a native reload would overwrite them. Modes 2/3/4/6 share this equipment
+panel; mode 5 does not. Item/cursor x anchors change 12→16 at `08081546`,
+`08081570`, `080806BE`; ownership and vertical placement stay native.
 
-For a kind-6 preview in new-slot state 5, restore the actual original ring as
-first and substitute the preview only as second. For original-slot state 6,
-keep the native first-slot preview and actual second accessory. This avoids
-applying a preview twice or losing the other equipped item's contribution.
-
-The replacement activation function clears only derived item bytes `+9/+A`
-and local-player charge. Old Soul identities are retained. The old Soul HUD
-lookup is skipped before dereferencing its definition, because ring IDs can
-exceed the 40-entry Soul table. Merely hiding a gauge would leave that unsafe
-read. Artwork is handled separately: see the exact three aligned BG2 copy rows,
-pending-map reload handling and x12-to-x16 anchors in
-[the accessory artwork record](soul-accessory.md#native-equipment-artwork).
-
-## Soul forging: recipe and value
-
-This adds a deterministic recipe to native forge mode 6:
+Soul-forging policy in `engine/soul_forge.c`:
 
 ```text
-slot 1 = weapon kind 2, valid ID <747, status byte zero
-slot 2 = empty
-slot 3 = soul kind 7, valid ID <40
-held item and staged currency = empty
-new enhancement = original enhancement + soul definition level
+first = valid kind-2 weapon (ID <747, status 0)
+middle = empty; third = valid kind-7 Soul (ID <40)
+held item and currency input = empty
+level = definition[083E664C + SoulID*188 + 17C] & 15
+require level 1..5, metadata upper part <=7
+require current enhancement 0..20 and current + level <=20
+confirm and animate through native UI; revalidate the live recipe
+change weapon byte +6 only; nativeRemove(location16, index2) consumes Soul
 ```
 
-Soul level comes from
-`*(u32 *)(083E664C + soul_id*188 +17C) & 15`, not the item's `+6`, translated
-name or ID arithmetic. The packed metadata must also satisfy `metadata>>4<=7`;
-level must be 1..5. An absent numeric suffix is zero. Both original and result
-must be at most 20. The cap protects native indexing into the 21-entry table
-at `084C002C` before `084C0080`; it is not a complete audit of every stat
-consumer. Overflow is rejected rather than clamped or wrapped.
+The 21-entry native enhancement scale starts at `084C002C`; `084C0080` begins
+the next table. Thus byte width is not permission to allow +255. Overflow,
+wrong slots or invalid metadata refuse without consuming items. No extra gold,
+forge accumulator, Soul skill, RNG roll or success chance is added. Native
+three-ore forging remains a separate path. Manager tray records are
+`+104/+114/+124`, held `+F4`, currency `+134`, state `+18`, flags `+28`.
+States 16/18/19 are tray/confirmation/animation; patch flags `20000000` and
+`40000000` hold the admission latch and pending recipe. Cancellation clears
+pending state; double confirmation cannot consume another Soul. Commit is an
+uninterrupted RAM transaction, not a claim of power-loss-safe Flash writes.
+GEAR also restores the repair's forge Up mask at ROM `7FF84`: `20→40`.
 
-A +3 weapon with a level-2 Soul becomes +5. Only enhancement byte `+6` changes;
-weapon kind, ID, modifier, grade, status and the other 15 bytes are preserved.
-Soul properties/skills are not copied onto the weapon. Native weapon code
-interprets the new +N normally; +N is not a separately invented direct damage
-bonus. No gold fee, forge-accumulator update, random roll or success chance is
-added. Ordinary three-material forging retains its original generator/payment.
+## Warehouse: browse existing personal banks
 
-## Soul forging: admission, confirmation and commit
+`engine/warehouse_browser.c` retains the original 64 KiB SAV. Owner n uses
+4 KiB sectors n and n+8; payloads `CAC` and `51C`, each followed by its native
+complemented-byte-sum checksum. Bank items occupy primary `+2E8..+797`
+(75×16 bytes), pages at `+72` (1..5). Manager `+104` already stages all items;
+`+44/+48` are page/page count. Native location 13 accesses this staging window.
+The global character pointer and inactive personal progress are never swapped.
 
-The wrapper at `0807CA00` surrounds the complete original input handler, with
-its displaced prologue replayed and the C stack boundary aligned. Manager is
-`*(u32 *)03006500`; tray records begin at `+104/+114/+124`, held record at
-`+F4`, currency at `+134`, state at `+18`, flags at `+28`.
+L/R traverses created owners and their unlocked pages. A bank-held item
+(source 13) cannot cross owners; a bag-held item (source 0) can be deposited.
+Invalid/uncreated owners are skipped. Foreign capacity purchases are blocked;
+the active owner's native purchase path remains. Simultaneous navigation and
+A/B/direction input is consumed so an old-owner action cannot hit the new bank.
 
-| State/flag | Meaning |
-| --- | --- |
-| 16 | Native staged forge inputs |
-| 18 | Native Yes/No confirmation |
-| 19 | Native animation |
-| `20000000` | Admission latch until physical Right release |
-| `40000000` | Custom recipe pending |
+Character allocation grows `CAC→EAC` through literal `0801356C` (load at
+`08013230`, reset/free path `08013214`). A 512-byte owned tail holds the current
+480-byte context. Native SAV payload length stays `CAC`. Before touching the
+tail, heap-span/ownership guards reject old `CAC` emulator-state allocations.
+Foreign dirty arrays are allocated lazily, 1,200 bytes per edited owner, before
+mutation; allocation failure refuses that action. Browsing uses no persistent
+item copy and no per-frame Flash reads. Validation/save uses two temporary
+4 KiB buffers; seven dirty owners plus scratch request at most 16,592 bytes,
+plus the 512-byte tail, native allocator overhead and other game allocations.
+This is a service bound, not a measured whole-game peak.
 
-Weapons are admitted only into slot 1 and souls only into slot 3. Middle-slot
-or invalid custom-item actions are refused. The Right latch prevents one held
-press from entering slot 1 and immediately advancing to slot 2. Down on a valid
-recipe enters the original confirmation UI; No/B returns unchanged.
+Open/close hooks `08083348` / `080838A8` load selection and flush it after native
+held-item handling. Close restores the active bank before native copy-back.
+`080835FA` reads selected manager page count instead of active-character pages.
+Dirty foreign caches outlive the menu, but are freed on verified save or
+character load/reset/discard. Save preflights native checksums and owner
+fingerprints before writing: only foreign bank/pages/checksum change;
+associated sectors and unrelated primary bytes are preserved.
+
+Multi-sector save is not power-loss atomic. Verification failure is reported;
+a foreign write followed by failed verification can leave a fingerprint conflict
+on retry. Preserve the original SAV; automatic recovery is not promised.
+
+The indicator uses native class/color at primary `+10/+12`; classes 0..8 and
+16 palette variants. `WarehouseAvatarPrepare` validates resources through
+`08006D99`; class descriptors start at `0843EF5C`, stride `58`. No font/atlas
+asset is embedded. Native 32×32 sprites provide the cropped head; only its left
+8×16 is shown at `(164,60)`, owner digit at `(164,80)`. Native page buttons
+still mean pages 1..5. The 128-byte tile cache and 32-byte palette stay in the
+tail. Two native palette registries (`0802844D` and `08016845`) must both lease
+the same bank 4..6; mismatch, collision or budget exhaustion skips drawing.
+Owner change/close/reset releases references. Pending source checks prevent
+cache reuse before queued copies finish. No new persistent allocation is used.
+
+## Combined-patch design awaiting review
+
+Use one combined build from the authenticated original repair ROM, not a chain
+of BPS files. Both current profiles replace `0807CA00` and `08008B18` and place
+payload at `1000100`; their current byte-level outputs therefore conflict.
+The existing `WAREHOUSE_BROWSER_WITH_GEAR` input chain is the integration point:
 
 ```text
-on each pending confirmation/animation input pass:
-    validate the current tray, held item, currency and native metadata again
-    if invalid: clear pending state and return all staged items to native control
-    if confirmation No/B: return to tray without consuming anything
-    if native animation is not done: wait normally
-    otherwise:
-        write only first tray item's enhancement byte
-        native_remove(location=16, index=2)
-        clear pending/readiness flags, reset animation state, return to tray
+input: accessory/forge/bank preflight -> native input once -> postprocessing
+frame: native sprite walker once -> health bars -> bank owner indicator
+close: release palette leases; defer clean-context free until queued copies finish
+save: preflight all foreign owners -> native-format writes/verify -> free saved caches
 ```
 
-`SoulForgeEvaluate` prepares a temporary 16-byte result, not a persistent
-snapshot across the animation. Commit revalidates the live recipe. The weapon
-stays in tray slot 1, so no free bag slot or fallible inventory insertion is
-needed. No allocation, RNG call or scheduler yield occurs between mutation and
-Soul removal. This is an in-RAM commit, not a power-loss-atomic Flash operation.
-Native removal marks the third slot empty by clearing kind; old non-kind bytes
-can remain without representing an owned Soul. Native pickup/close later
-returns the staged weapon through its normal lifecycle. Ordinary save persists
-the resulting records.
+The proposed merge would reduce the always-present character tail from 512 to
+8 bytes and allocate the 480-byte ARM browser context only when needed. Clean
+close would free it after every queued DMA source is consumed. Each dirty
+foreign warehouse would retain its 1,200-byte buffer until ordinary Save
+succeeds. Proposed scratch targets are one 4,096-byte buffer for Select/Save
+and `4096 + 0x520 = 5408` bytes for Load. Reset must stop rendering and prevent
+collector/double-free races. These are review targets, **not implemented memory
+savings or accepted combined behavior**. Existing independent versions above
+retain their actual 512-byte character tail and two-buffer paths.
 
-The profile also restores the original Up navigation mask at `0007FF84`,
-separately from the custom recipe. Preserve it when comparing the repaired ROM's
-forge navigation; see [the detailed forge record](soul-forging-plan.md).
-
-## Acceptance and handoff rules
-
-- Actual-C tests cover record preservation, both-slot previews, invalid IDs,
-  suffix bounds, cancellation, stale recipe handling and native ownership calls.
-- GEAR05 native UI equipped rings 41 and 40, saved, and fresh-core battery-only
-  reload retained both records and effect deltas: modifier offset 0 +13, base
-  offset 2 +8 and base offset 14(hex) +40. These are native buffer offsets,
-  not guessed player-facing stat names.
-- GEAR05 native forging executed +3/level2 to +5; the other weapon bytes,
-  gold 400 and forge accumulator 20000 remained unchanged, and the Soul emptied.
-- Forged-result native-save/fresh-core persistence has separate GEAR03 evidence;
-  original committed forge02 battery fixtures keep their own hashes. Do not
-  relabel those older files as GEAR05 output.
-- Exact GEAR05 HP regression, accessory artwork, ordinary save/cold load and
-  repeat ROM/payload/BPS builds passed. Host tests, native emulator results and
-  physical hardware/multiplayer acceptance remain separate.
-
-Fixtures and provenance: [accessories](../tests/fixtures/soul-accessory/manifest.json),
-[forging](../tests/fixtures/soul-forge/manifest.json). Detailed native research:
-[accessories](soul-accessory.md), [forge design](soul-forging-plan.md),
-[item layout](soul-forging-item-analysis.md), [forge flow](soul-forging-flow-analysis.md).
-Keep private ROM/SAV originals and diagnostic files external; run tests on copies.
-Use typed Thumb BX imports, pin full input hashes and expected hook bytes, and
-never install code or fixes into vendor dependencies.
+Acceptance must use the same combined ROM for equipment, bank edits, forging,
+ordinary saving and fresh-process loads of both characters. Measure free and
+largest-contiguous heap before opening, after clean close, with dirty edits and
+after Save; include allocation-failure refusal and queued-source lifetime cases.
