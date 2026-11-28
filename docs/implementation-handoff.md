@@ -1,10 +1,13 @@
 # Implementation handoff
 
-GEAR05 and warehouse09 are **separate patches of the repaired Simplified Chinese
-baseline**. Do not stack them. A combined patch remains a proposal awaiting
-review; it has no combined-runtime acceptance. Exact hashes and test limits are
-in [emulator testing](emulator-testing.md); base changes are in
-[ROM structure](rom-structure.md).
+The combined profile now includes health bars, two accessories, Soul forging,
+personal-bank browsing and optional title Info. Accepted combined ROM SHA-256:
+`c4337dae9107b3f7d2ee229494df42cca138b84c1a7ed0ef4d20f92fd6197512`.
+Build it directly from the repaired SC baseline; do not stack legacy patches.
+GEAR05 and warehouse09 remain separate reference profiles with unchanged ROM
+hashes. Exact evidence boundaries are in [testing](emulator-testing.md), baseline
+changes in [ROM structure](rom-structure.md), and controls/build options in
+[title Info](title-info-analysis.md).
 
 ## Native interfaces shared by the implementations
 
@@ -100,16 +103,20 @@ Invalid/uncreated owners are skipped. Foreign capacity purchases are blocked;
 the active owner's native purchase path remains. Simultaneous navigation and
 A/B/direction input is consumed so an old-owner action cannot hit the new bank.
 
-Character allocation grows `CAC→EAC` through literal `0801356C` (load at
-`08013230`, reset/free path `08013214`). A 512-byte owned tail holds the current
-480-byte context. Native SAV payload length stays `CAC`. Before touching the
-tail, heap-span/ownership guards reject old `CAC` emulator-state allocations.
-Foreign dirty arrays are allocated lazily, 1,200 bytes per edited owner, before
-mutation; allocation failure refuses that action. Browsing uses no persistent
-item copy and no per-frame Flash reads. Validation/save uses two temporary
-4 KiB buffers; seven dirty owners plus scratch request at most 16,592 bytes,
-plus the 512-byte tail, native allocator overhead and other game allocations.
-This is a service bound, not a measured whole-game peak.
+In the combined profile, allocation literal `0801356C` grows `CAC→CB4`:
+only an eight-byte signature/pointer tail remains with the character. The ARM
+480-byte browser context is allocated on demand; native SAV payload stays
+`CAC`. Heap ownership/span guards reject old emulator-state allocations.
+`WAREHOUSE_BROWSER_LAZY_CONTEXT` selects this path; the standalone warehouse09
+retains its original 512-byte inline tail and byte-identical accepted ROM.
+
+A foreign dirty array costs 1,200 bytes, reserved before mutation. Allocation
+failure refuses that action. Select/Save now use one 4,096-byte scratch buffer;
+Load uses `4096 + 0x520 = 5408` bytes. On low-memory Load, C frees scratch and
+returns busy=2; its bridge yields and retries without retaining workspace.
+Seven dirty banks request 8,400 bytes, plus context/scratch, allocator headers
+and unrelated game allocations. These are service budgets, not whole-game peaks.
+There is no per-frame Flash polling or permanent array for every owner.
 
 Open/close hooks `08083348` / `080838A8` load selection and flush it after native
 held-item handling. Close restores the active bank before native copy-back.
@@ -129,36 +136,29 @@ The indicator uses native class/color at primary `+10/+12`; classes 0..8 and
 asset is embedded. Native 32×32 sprites provide the cropped head; only its left
 8×16 is shown at `(164,60)`, owner digit at `(164,80)`. Native page buttons
 still mean pages 1..5. The 128-byte tile cache and 32-byte palette stay in the
-tail. Two native palette registries (`0802844D` and `08016845`) must both lease
+owned browser context. Two native palette registries (`0802844D` and `08016845`) must both lease
 the same bank 4..6; mismatch, collision or budget exhaustion skips drawing.
 Owner change/close/reset releases references. Pending source checks prevent
-cache reuse before queued copies finish. No new persistent allocation is used.
+cache reuse before queued copies finish. No extra avatar allocation is used.
 
-## Combined-patch design awaiting review
+## Combined scheduling and lifetime
 
-Use one combined build from the authenticated original repair ROM, not a chain
-of BPS files. Both current profiles replace `0807CA00` and `08008B18` and place
-payload at `1000100`; their current byte-level outputs therefore conflict.
-The existing `WAREHOUSE_BROWSER_WITH_GEAR` input chain is the integration point:
+`WarehouseBrowserInputBridge` owns the sole `0807CA00` hook: accessory/forge/bank
+preflight, native input once, then postprocessing. `CombinedFrameBridge` owns
+`08008B18`: native walker once, idle collector, health bars, avatar and optional
+Info. Build defines enable the combined services without changing legacy paths.
 
-```text
-input: accessory/forge/bank preflight -> native input once -> postprocessing
-frame: native sprite walker once -> health bars -> bank owner indicator
-close: release palette leases; defer clean-context free until queued copies finish
-save: preflight all foreign owners -> native-format writes/verify -> free saved caches
-```
+Clean bank close releases palette leases and marks the context collectible;
+the frame collector frees it only after all queued DMA source intervals drain.
+Dirty foreign buffers remain until verified normal Save, or explicit character
+load/reset discards pending RAM. Save pins the context across yielding native
+calls. Reset stops rendering, pins destruction and clears ownership before free,
+preventing collector races/double free. A queue still owning a cache is a refusal
+case, never permission to reuse/free that memory early.
 
-The proposed merge would reduce the always-present character tail from 512 to
-8 bytes and allocate the 480-byte ARM browser context only when needed. Clean
-close would free it after every queued DMA source is consumed. Each dirty
-foreign warehouse would retain its 1,200-byte buffer until ordinary Save
-succeeds. Proposed scratch targets are one 4,096-byte buffer for Select/Save
-and `4096 + 0x520 = 5408` bytes for Load. Reset must stop rendering and prevent
-collector/double-free races. These are review targets, **not implemented memory
-savings or accepted combined behavior**. Existing independent versions above
-retain their actual 512-byte character tail and two-buffer paths.
-
-Acceptance must use the same combined ROM for equipment, bank edits, forging,
-ordinary saving and fresh-process loads of both characters. Measure free and
-largest-contiguous heap before opening, after clean close, with dirty edits and
-after Save; include allocation-failure refusal and queued-source lifetime cases.
+Use the exact combined ROM for equipment, bank transfers, forging, native Save
+and both-role fresh-core battery reload. Keep failures distinct: malformed owner
+or failed allocation refuses mutation; a foreign verification failure is not
+promised recoverable by retry. [Testing](emulator-testing.md) separates these
+routes, host failure cases and hardware limits. Info uses an additional eight
+bytes in the title allocation, independent of character/browser ownership.

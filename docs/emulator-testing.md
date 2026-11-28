@@ -1,11 +1,13 @@
 # Emulator acceptance and repeatable checks
 
-GEAR05 and warehouse09 are accepted **independently**, against the repaired SC
-baseline `45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989`.
-A merged patch and title Info UI are not implemented/accepted by these results.
+COMBINED01 is accepted against repaired SC baseline
+`45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989`.
+Legacy GEAR05 and warehouse09 retain their separate historical acceptance.
 
 | Profile | Accepted ROM SHA-256 |
 | --- | --- |
+| COMBINED01, Info on | `c4337dae9107b3f7d2ee229494df42cca138b84c1a7ed0ef4d20f92fd6197512` |
+| COMBINED01, `--disable-info` | `dd87f107a27880293a6a9ce8dc192429e50b17fdd7c75bad4b02f5500b398ac8` |
 | GEAR05, `pgcg-suni007-sc-enhancements.json` | `90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1` |
 | Warehouse09, `pgcg-suni007-sc-warehouse-browser.json` | `f1d4eb3672ed0279dd4ea2e6d1665856470b5ff066fed2ef730ea50c6a37d6c4` |
 
@@ -29,6 +31,36 @@ fixture in another process still requires explicit matching `--save-in`.
 Warehouse enlarges the character heap; use fresh-core old-format SAV boot,
 not an unpatched or older-context memory state. Snapshot compatibility and
 battery compatibility are separate properties.
+
+## COMBINED01: same-ROM acceptance
+
+Fresh cold boot used an external generated two-role battery and explicit native
+Save after controlled test-item placement. No old memory snapshots were used.
+A controlled stationary NPC callback enters the full native bank/forge menus;
+subsequent equipment, transfers, recipe confirmation and saving use buttons.
+This is not an unmodified walking-route test.
+
+| Case | Actual result |
+| --- | --- |
+| One uninterrupted process | Equip rings 41/40, clean bank open/close, deposit food into B and withdraw herb, dirty close, forge +3 with level-2 Soul into +5, collect weapon and ordinary Save |
+| Real battery cold load | Two new processes independently load A/B; rings, +5 weapon, consumed Soul and both banks persist; unrelated foreign bytes/sectors remain unchanged |
+| Native effects | A retains modifier offset 0 +13, base offset 2 +8 and base offset `14` hex +40; B retains its zero deltas |
+| Clean close and repeated use | Three bank open/close cycles each restore raw free span 55,560 and largest contiguous span 53,376; browser pointer returns to zero |
+| Dirty close | Raw free span 53,848: the 1,712-byte difference is context 480+header16 and one dirty array 1200+header16; Save returns these allocations |
+| HP bars | New no-SAV natural route observes native HP 60/50/41, max 60, bar widths 24/20/16; do not relabel this as the older 60/50/40 sequence |
+| Paging/ownership | Owner portraits, page capacities 1..5, bank-held owner lock and bag-held transfers passed; five-page capacity is controlled, not a purchase proof |
+| Context allocation failure | Oversized request at the exact allocator call fails naturally: original own-bank fallback, no Flash/heap change; closing/reopening succeeds |
+| Dirty allocation failure | Item remains held and unconsumed, Flash/heap unchanged; native A retries successfully |
+| Save scratch failure | Native save-failed message, Flash unchanged and pending edits retained; ordinary retry saves, then both roles cold-load correctly again |
+| Info on/off | Four pages, author credits, L/R, B, ten cycles and Continue passed. Off Select is identical to idle; see [Info](title-info-analysis.md) |
+
+The controlled failures alter only one allocation request size, leaving the
+native allocator/free list intact. They are emulator failure fixtures, not
+physical Flash fault tests. Seventy-seven host tests cover policy, bounded
+render/storage, seven dirty owners, busy Load without live-data mutation,
+queued-source lifetime, actual ARM linkage, Info-off removal and BPS replay.
+Two builds match ROM/payload/BPS exactly; both legacy ROM hashes remain unchanged.
+No runtime framebuffer or writable static section is allowed by the linker.
 
 ## GEAR05 positive and negative cases
 

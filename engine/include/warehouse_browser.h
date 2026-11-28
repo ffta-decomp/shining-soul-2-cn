@@ -26,6 +26,9 @@ u32 WarehouseBrowserSelect(void *manager, u32 owner);
 u32 WarehouseBrowserPrepareMutation(void *manager);
 const u16 *WarehouseBrowserName(void);
 void WarehouseBrowserReset(void);
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+void WarehouseBrowserCollectIdle(void);
+#endif
 void WarehouseBrowserInitialize(void);
 u32 WarehouseBrowserSave(void);
 u32 WarehouseBrowserLoad(u32 slot);
@@ -36,6 +39,8 @@ void WarehouseBrowserNativeRead(u32 sector,u32 offset,void *out,u32 bytes);
 u32 WarehouseBrowserNativeProgram(u32 sector,const void *image);
 u32 WarehouseBrowserNativeVerify(u32 sector,const void *image);
 #ifdef WAREHOUSE_BROWSER_HOST_TEST
+u32 WarehouseBrowserHostAllocationValid(const void *pointer,u32 bytes);
+u32 WarehouseBrowserHostSourcePending(const void *pointer,u32 bytes);
 u32 WarehouseBrowserHostPaletteMatches(u16 handle,u32 key,u16 selector,u32 objects);
 extern u8 *WarehouseBrowserHostCharacter;
 extern u8 *WarehouseBrowserHostAssociated;

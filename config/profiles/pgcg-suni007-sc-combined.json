@@ -1,0 +1,293 @@
+{
+  "schema": 1,
+  "id": "pgcg-suni007-sc-combined",
+  "description": "Unified health bars, two accessories, soul forging and personal-bank browsing, with lazy RAM state and bounded transient storage buffers.",
+  "rom": {
+    "sha256": "45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989",
+    "size": 33554432
+  },
+  "sources": [
+    "engine/combined_frame.s",
+    "engine/healthbar_draw.c",
+    "engine/soul_forge_bridge.s",
+    "engine/soul_forge.c",
+    "engine/soul_accessory.s",
+    "engine/soul_accessory.c",
+    "engine/warehouse_browser.c",
+    "engine/warehouse_browser.s",
+    "engine/warehouse_browser_ui.c",
+    "engine/warehouse_browser_ui.s",
+    "engine/warehouse_avatar.c",
+    "engine/warehouse_avatar.s",
+    "engine/warehouse_avatar_draw.c",
+    "engine/info_title.c",
+    "engine/info_title.s"
+  ],
+  "payload": {
+    "offset": "0x1000100",
+    "size": "0x20000",
+    "expected_fill": 0,
+    "evidence": "Combined reservation in authenticated zero expansion; original repair fragments below1000100 remain intact. One shared input/frame hook each; accepted runtime results must bind the exact combined ROM hash."
+  },
+  "bindings": {},
+  "hooks": [
+    {
+      "kind": "bytes",
+      "offset": "0x7ff84",
+      "expected": "2020",
+      "data": "4020",
+      "state": "thumb",
+      "purpose": "Restore verified original Up-key navigation from native forge currency focus to the middle input slot"
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x1b81a",
+      "expected": "5246002a02d0",
+      "data": "00200d901ee0",
+      "state": "thumb",
+      "purpose": "Skip the old Soul template stat lookup; second accessory properties are applied at the native ring stage"
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x1bb00",
+      "expected": "002806d0",
+      "data": "004b1847",
+      "state": "thumb",
+      "purpose": "Tail to typed Thumb second-accessory stats bridge after native original-ring resolution"
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x1bb04",
+      "expected": "bc214900",
+      "symbol": "SoulAccessoryStatsBridge",
+      "thumb": true,
+      "purpose": "Second accessory property bridge pointer; native ring plus new accessory each apply once"
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x5d844",
+      "expected": "10b5074c",
+      "data": "00480047",
+      "state": "thumb",
+      "purpose": "Replace Soul activation with guarded disabling while preserving the old item record"
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x5d848",
+      "expected": "22689c23",
+      "symbol": "SoulAccessoryActivationBridge",
+      "thumb": true,
+      "purpose": "Typed Thumb Soul activation suppression bridge"
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x13f64",
+      "expected": "3b9e",
+      "data": "1ae1",
+      "state": "thumb",
+      "purpose": "Skip native Soul HUD/template reads so accessory IDs never enter the Soul resource path"
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x81546",
+      "expected": "0c20",
+      "data": "1020",
+      "state": "thumb",
+      "purpose": "Align held-source second-accessory item icon to the native ACC horizontal anchor."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x81570",
+      "expected": "0c20",
+      "data": "1020",
+      "state": "thumb",
+      "purpose": "Align normal second-accessory item icon to the native ACC horizontal anchor."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x806be",
+      "expected": "0c20",
+      "data": "1020",
+      "state": "thumb",
+      "purpose": "Align second-accessory cursor to the native ACC horizontal anchor."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x7a9ac",
+      "expected": "f0b58024",
+      "data": "004b1847",
+      "purpose": "Typed Thumb storage bridge preserving arguments and native return convention."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x7a9b0",
+      "expected": "6401201c",
+      "symbol": "WarehouseBrowserSaveBridge",
+      "thumb": true,
+      "purpose": "Storage bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x7aa94",
+      "expected": "f0b5041c",
+      "data": "004b1847",
+      "purpose": "Typed Thumb storage bridge preserving arguments and native return convention."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x7aa98",
+      "expected": "2406240e",
+      "symbol": "WarehouseBrowserLoadBridge",
+      "thumb": true,
+      "purpose": "Storage bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x13214",
+      "expected": "f0b55746",
+      "data": "004b1847",
+      "purpose": "Typed Thumb storage bridge preserving arguments and native return convention."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x13218",
+      "expected": "4e464546",
+      "symbol": "WarehouseBrowserCharacterBridge",
+      "thumb": true,
+      "purpose": "Storage bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x1356c",
+      "expected": "ac0c0000",
+      "data": "b40c0000",
+      "purpose": "Add only an 8-byte owner-checked lazy-context tail; native save payload remains CAC."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x7ca00",
+      "expected": "f0b55746",
+      "data": "004b1847",
+      "purpose": "Native UI staging/lifecycle integration preserving original argument registers."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x7ca04",
+      "expected": "4e464546",
+      "symbol": "WarehouseBrowserInputBridge",
+      "thumb": true,
+      "purpose": "Typed Thumb UI bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x83348",
+      "expected": "02f072f8",
+      "data": "004b1847",
+      "purpose": "Native UI staging/lifecycle integration preserving original argument registers."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x8334c",
+      "expected": "1ae00000",
+      "symbol": "WarehouseBrowserOpenBridge",
+      "thumb": true,
+      "purpose": "Typed Thumb UI bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x838a8",
+      "expected": "114a1068",
+      "data": "004b1847",
+      "purpose": "Native UI staging/lifecycle integration preserving original argument registers."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x838ac",
+      "expected": "72300088",
+      "symbol": "WarehouseBrowserCloseBridge",
+      "thumb": true,
+      "purpose": "Typed Thumb UI bridge pointer."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x835fa",
+      "expected": "0748006872300088",
+      "data": "886cc046c046c046",
+      "purpose": "Read selected-owner page count from manager48, never active-character72 while viewing foreign warehouse."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x8b18",
+      "expected": "10b50648",
+      "data": "00480047",
+      "purpose": "Preserve native sprite walker and append bounded owner portrait and number."
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x8b1c",
+      "expected": "0468002c",
+      "symbol": "CombinedFrameBridge",
+      "thumb": true,
+      "purpose": "Single native sprite walker followed by lazy-bank collection, HP bars and bank-owner indicator."
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x280a",
+      "expected": "8020",
+      "data": "8220",
+      "state": "thumb",
+      "purpose": "Optional Info title allocation/init/input adapter.",
+      "feature": "info"
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x2814",
+      "expected": "08480949",
+      "data": "004b1847",
+      "state": "thumb",
+      "purpose": "Optional Info title allocation/init/input adapter.",
+      "feature": "info"
+    },
+    {
+      "kind": "bytes",
+      "offset": "0x2628",
+      "expected": "41460029",
+      "data": "004b1847",
+      "state": "thumb",
+      "purpose": "Optional Info title allocation/init/input adapter.",
+      "feature": "info"
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x2818",
+      "expected": "c160fe23",
+      "symbol": "TitleInfoInitBridge",
+      "thumb": true,
+      "purpose": "Optional Info typed Thumb bridge pointer.",
+      "feature": "info"
+    },
+    {
+      "kind": "pointer32",
+      "offset": "0x262c",
+      "expected": "32d00648",
+      "symbol": "TitleInfoInputBridge",
+      "thumb": true,
+      "purpose": "Optional Info typed Thumb bridge pointer.",
+      "feature": "info"
+    }
+  ],
+  "defines": {
+    "SOUL_ACCESSORY_ENABLED": 1,
+    "WAREHOUSE_BROWSER_WITH_GEAR": 1,
+    "WAREHOUSE_BROWSER_LAZY_CONTEXT": 1,
+    "TITLE_INFO_ENABLED": 1
+  },
+  "info": "config/info.json",
+  "info_version": "COMBINED 01",
+  "info_features": [
+    "HP BARS",
+    "TWO ACCESSORIES",
+    "SOUL FORGING",
+    "BANK BROWSER"
+  ]
+}

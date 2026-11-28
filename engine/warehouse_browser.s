@@ -35,8 +35,21 @@ WarehouseBrowserLoadBridge:
     movs r1, #7
     bics r0, r1
     mov sp, r0
+.Lload_retry:
     movs r0, r5
     bl WarehouseBrowserLoad
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+    /* Native callers interpret zero as an empty slot. A temporary workspace
+     * failure must never reach them as zero or as a fabricated valid record.
+     * The C service releases all scratch before returning busy=2. Yield with
+     * no workspace held, then retry, matching the native loading lifecycle.
+     */
+    cmp r0, #2
+    bne .Lload_done
+    bl WarehouseBrowserNativeYield
+    b .Lload_retry
+.Lload_done:
+#endif
     mov sp, r4
     pop {r4, r5}
     pop {r3}

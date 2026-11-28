@@ -13,17 +13,22 @@ def checksum(payload): return bytes([(~sum(payload))&255])
 
 @unittest.skipUnless(shutil.which('clang'),'host clang required')
 class BrowserTests(unittest.TestCase):
+    LAZY=False
     @classmethod
     def setUpClass(cls):
         cls.temp=tempfile.TemporaryDirectory(prefix='ss2-browser-')
         so=Path(cls.temp.name)/'browser.so'
         subprocess.run(['clang','-std=c11','-Wall','-Wextra','-Werror','-shared','-fPIC',
-            '-DWAREHOUSE_BROWSER_HOST_TEST','-I',str(ROOT/'engine/include'),
+            '-DWAREHOUSE_BROWSER_HOST_TEST',*(['-DWAREHOUSE_BROWSER_LAZY_CONTEXT'] if cls.LAZY else []),'-I',str(ROOT/'engine/include'),
             str(ROOT/'engine/warehouse_browser.c'),str(ROOT/'tests/warehouse_browser_host.c'),'-o',str(so)],check=True,capture_output=True)
         cls.lib=C.CDLL(str(so))
         for n in ('Flash','Character','Associated','Ground'):
             getattr(cls.lib,'Fixture'+n).restype=C.POINTER(C.c_ubyte)
         cls.lib.WarehouseBrowserName.restype=C.POINTER(C.c_uint16)
+        cls.lib.WarehouseBrowserAvatarTiles.restype=C.POINTER(C.c_ubyte)
+        cls.lib.WarehouseBrowserAvatarPalette.restype=C.POINTER(C.c_uint16)
+        cls.lib.FixtureConsumed.restype=C.POINTER(C.c_ubyte)
+        cls.lib.FixtureQueueSource.argtypes=[C.c_void_p,C.c_uint32]
     @classmethod
     def tearDownClass(cls): cls.temp.cleanup()
     def put(self,p,off,data): C.memmove(C.addressof(p.contents)+off,bytes(data),len(data))
@@ -56,7 +61,7 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(self.select(1),1)
         self.assertEqual(self.stock()[:16],item(7,22))
         self.assertEqual(self.lib.FixtureReads(),before+2)
-        self.assertEqual(self.lib.FixtureLiveAllocations(),0)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),int(self.LAZY))
         self.assertEqual(self.select(2),0); reads=self.lib.FixtureReads()
         self.assertEqual(self.select(2),0); self.assertEqual(self.lib.FixtureReads(),reads)
         self.assertEqual(self.lib.WarehouseBrowserOwner(),1)
@@ -100,12 +105,12 @@ class BrowserTests(unittest.TestCase):
         self.assertNotEqual(self.lib.WarehouseBrowserSave(),0)
         self.assertEqual(self.lib.FixtureWrites(),0)
         self.assertEqual(self.get(self.flash,0,0x10000),before)
-        self.assertEqual(self.lib.FixtureLiveAllocations(),1)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),1+int(self.LAZY))
     def test_allocation_failure_blocks_action_and_held_item_blocks_switch(self):
         self.open(); self.select(1); before=self.stock()
         self.lib.FixtureFailAllocations(1)
         self.assertEqual(self.lib.WarehouseBrowserPrepareMutation(self.m),0)
-        self.assertEqual(self.stock(),before); self.assertEqual(self.lib.FixtureLiveAllocations(),0)
+        self.assertEqual(self.stock(),before); self.assertEqual(self.lib.FixtureLiveAllocations(),int(self.LAZY))
         self.put(self.m,0xF4,item(2,1)); self.assertEqual(self.select(0),0)
         self.put(self.m,0xF4,bytes(16)); self.put(self.m,0x1C,struct.pack('<I',13))
         self.assertEqual(self.select(0),0)
@@ -211,9 +216,116 @@ class BrowserTests(unittest.TestCase):
         self.lib.FixtureFailVerify(0x0E000000)
         self.assertNotEqual(self.lib.WarehouseBrowserSave(),0)
         self.assertEqual(self.lib.FixtureWrites(),1)
-        self.assertEqual(self.lib.FixtureLiveAllocations(),1)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),1+int(self.LAZY))
         self.lib.FixtureFailVerify(0)
         self.assertEqual(self.lib.WarehouseBrowserSave(),0)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),0)
+
+class LazyBrowserTests(BrowserTests):
+    LAZY=True
+
+    def test_all_seven_foreign_caches_are_bounded_and_freed_after_save(self):
+        for slot in range(2,8):
+            self.native_pair(slot,item(2,slot),1,slot)
+        self.open()
+        for slot in range(1,8):
+            self.assertEqual(self.select(slot),1)
+            self.assertEqual(self.lib.WarehouseBrowserPrepareMutation(self.m),1)
+            self.put(self.m,0x104,item(6,80+slot))
+        self.lib.WarehouseBrowserClose(self.m)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),8)
+        self.assertLessEqual(self.lib.FixturePeakBytes(),512+7*1200+4096)
+        self.assertEqual(self.lib.WarehouseBrowserSave(),0)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),0)
+        self.assertLessEqual(self.lib.FixturePeakBytes(),512+7*1200+4096)
+        for slot in range(1,8):
+            self.assertEqual(self.get(self.flash,slot*4096+0x2E8,16),item(6,80+slot))
+
+    def test_unopened_save_has_no_browser_allocation(self):
+        self.assertEqual(self.lib.FixtureLiveAllocations(),0)
+        before=self.lib.FixtureAllocationCalls()
+        self.assertEqual(self.lib.WarehouseBrowserSave(),0)
+        self.assertEqual(self.lib.FixtureAllocationCalls()-before,1)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),0)
+
+    def test_open_failure_is_native_own_bank_safe_and_single_sector_select(self):
+        before=self.get(self.m,0,0x624)
+        self.lib.FixtureFailAllocations(1)
+        self.assertEqual(self.lib.WarehouseBrowserOpen(self.m),0)
+        self.assertEqual(self.get(self.m,0,0x624),before)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),0)
+        self.open(); calls=self.lib.FixtureAllocationCalls()
+        self.assertEqual(self.select(1),1)
+        self.assertEqual(self.lib.FixtureAllocationCalls()-calls,1)
+        self.assertLess(self.lib.FixturePeakBytes(),8192)
+        self.lib.WarehouseBrowserClose(self.m)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),1)
+        self.lib.WarehouseBrowserCollectIdle()
+        self.assertEqual(self.lib.FixtureLiveAllocations(),0)
+        self.assertEqual(self.lib.WarehouseBrowserOwner(),8)
+
+    def test_load_busy_both_allocations_release_scratch_and_preserve_live(self):
+        self.open(); self.select(1); self.lib.WarehouseBrowserPrepareMutation(self.m)
+        self.put(self.m,0x104,item(2,71)); self.lib.WarehouseBrowserClose(self.m)
+        for stage in (1,2):
+            before=self.get(self.char,0,0xCAC)
+            associated=self.get(self.lib.FixtureAssociated(),0,0x51C)
+            count=self.lib.FixtureAllocationCalls()
+            self.lib.FixtureFailAllocationOnCall(count+stage)
+            self.assertEqual(self.lib.WarehouseBrowserLoad(0),2)
+            self.assertEqual(self.get(self.char,0,0xCAC),before)
+            self.assertEqual(self.get(self.lib.FixtureAssociated(),0,0x51C),associated)
+            self.assertEqual(self.lib.FixtureLiveAllocations(),2)
+            self.assertEqual(self.lib.FixtureYields(),0)
+        self.lib.FixtureFailAllocationOnCall(0)
+        self.assertEqual(self.lib.WarehouseBrowserLoad(0),1)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),0)
+
+    def test_bad_load_checksums_preserve_live_and_pending_dirty(self):
+        self.open(); self.select(1); self.lib.WarehouseBrowserPrepareMutation(self.m)
+        self.put(self.m,0x104,item(2,71)); self.lib.WarehouseBrowserClose(self.m)
+        before=self.get(self.char,0,0xCAC)
+        for offset in (0xCAC,0x8000+0x51C):
+            self.flash[offset]^=1
+            self.assertEqual(self.lib.WarehouseBrowserLoad(0),0)
+            self.assertEqual(self.get(self.char,0,0xCAC),before)
+            self.assertEqual(self.lib.FixtureLiveAllocations(),2)
+            self.flash[offset]^=1
+
+    def test_clean_collector_waits_for_tiles_and_palette_queued_sources(self):
+        self.open(); tiles=self.lib.WarehouseBrowserAvatarTiles(); palette=self.lib.WarehouseBrowserAvatarPalette()
+        self.put(tiles,0,bytes([0x5A])*128)
+        self.lib.FixtureQueueSource(tiles,96); self.lib.FixtureQueueSource(palette,32)
+        self.lib.WarehouseBrowserClose(self.m)
+        self.lib.WarehouseBrowserCollectIdle()
+        self.assertEqual(self.lib.FixtureLiveAllocations(),1)
+        self.assertEqual(self.get(tiles,0,96),bytes([0x5A])*96)
+        self.lib.FixtureDrainQueue()
+        self.assertEqual(self.lib.FixtureConsumedBytes(),128)
+        self.assertEqual(self.get(self.lib.FixtureConsumed(),0,96),bytes([0x5A])*96)
+        self.lib.WarehouseBrowserCollectIdle()
+        self.assertEqual(self.lib.FixtureLiveAllocations(),0)
+
+    def test_reset_pins_closed_context_until_queue_drains_without_double_free(self):
+        self.open(); self.select(1); self.lib.WarehouseBrowserPrepareMutation(self.m)
+        tiles=self.lib.WarehouseBrowserAvatarTiles(); self.put(tiles,0,bytes([0xC7])*128)
+        self.lib.FixtureQueueSource(tiles,128); self.lib.FixtureDrainOnYield(1)
+        self.lib.WarehouseBrowserReset()
+        self.assertEqual(self.lib.FixtureYields(),1)
+        self.assertEqual(self.lib.FixtureConsumedBytes(),128)
+        self.assertEqual(self.get(self.lib.FixtureConsumed(),0,128),bytes([0xC7])*128)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),0)
+        self.assertEqual(self.lib.WarehouseBrowserOwner(),8)
+        self.lib.WarehouseBrowserReset()
+
+    def test_save_success_defers_browser_collection_until_source_consumed(self):
+        self.open(); self.select(1); self.lib.WarehouseBrowserPrepareMutation(self.m)
+        self.put(self.m,0x104,item(2,90))
+        tiles=self.lib.WarehouseBrowserAvatarTiles(); self.lib.FixtureQueueSource(tiles,96)
+        self.lib.WarehouseBrowserClose(self.m)
+        self.assertEqual(self.lib.WarehouseBrowserSave(),0)
+        self.assertEqual(self.lib.FixtureLiveAllocations(),1)
+        self.lib.FixtureDrainQueue(); self.lib.WarehouseBrowserCollectIdle()
         self.assertEqual(self.lib.FixtureLiveAllocations(),0)
 
 if __name__=='__main__': unittest.main()

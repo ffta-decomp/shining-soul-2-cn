@@ -18,6 +18,7 @@ import subprocess
 import sys
 
 import bps_patch
+import build_info
 from common import MAX_ROM_SIZE, ROM_BASE, ROOT, external_output, integer, pin, sha256, write_json
 
 
@@ -37,6 +38,18 @@ def checked_range(offset: int, size: int, limit: int, label: str) -> tuple[int, 
     if offset < 0 or size <= 0 or offset > limit or size > limit - offset:
         raise ValueError(f"{label} exceeds ROM bounds")
     return offset, offset + size
+
+
+def without_info(profile: dict) -> dict:
+    """Remove the optional adapter before validating/installing its hooks."""
+    profile = json.loads(json.dumps(profile))
+    if profile.get("info"):
+        profile["sources"] = [s for s in profile["sources"] if s not in ("engine/info_title.c", "engine/info_title.s")]
+        profile["hooks"] = [h for h in profile.get("hooks", []) if h.get("feature") != "info"]
+        profile["defines"].pop("TITLE_INFO_ENABLED", None)
+        for name in ("info", "info_features", "info_version"):
+            profile.pop(name, None)
+    return profile
 
 
 def nonoverlap(ranges: list[tuple[int, int, str]]) -> None:
@@ -167,6 +180,7 @@ def compile_payload(profile: dict, output: Path, origin: int, capacity: int,
         source_paths.append(path)
     headers = sorted((ROOT / "engine").rglob("*.h"))
     source_pins = [pin(path) for path in source_paths + headers]
+    info = build_info.generate(ROOT, output, profile, source_paths + headers) if profile.get("info") else None
     bindings = profile.get("bindings", {})
     if not isinstance(bindings, dict):
         raise ValueError("bindings must be an object")
@@ -215,6 +229,8 @@ def compile_payload(profile: dict, output: Path, origin: int, capacity: int,
     objects = []
     architecture_flags = ["--target=arm-none-eabi", "-mcpu=arm7tdmi", "-mthumb"]
     preprocessor_flags = ["-I", str(ROOT / "engine/include"), *define_flags]
+    if info:
+        preprocessor_flags += ["-I", str(output)]
     c_flags = ["-Os", "-ffreestanding", "-fno-builtin", "-fno-unwind-tables",
                "-fno-asynchronous-unwind-tables", "-fno-ident", "-Wall", "-Wextra",
                "-Werror", "-Werror=date-time", f"-ffile-prefix-map={ROOT}=.",
@@ -276,9 +292,11 @@ ASSERT(SIZEOF(.patch) > 0 && SIZEOF(.patch) <= 0x{capacity:x}, "Payload reservat
     write_json(output / "commands.json", commands)
     if source_pins != [pin(path) for path in source_paths + headers]:
         raise ValueError("Source/header changed during compilation")
+    if info and any(sha256((ROOT / row["path"]).read_bytes()) != row["sha256"] for row in info["inputs"]):
+        raise ValueError("Info input changed during compilation")
     return {"payload": pin(binary), "origin": origin, "capacity": capacity, "sections": sections,
             "symbols": symbols, "sources": source_pins,
-            "tools": tool_pins, "commands": commands}
+            "tools": tool_pins, "commands": commands, **({"info": info} if info else {})}
 
 
 def apply_writes(baseline: bytes, writes: list[dict]) -> bytes:
@@ -316,6 +334,7 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--capacity", type=lambda v: int(v, 0), default=0x1000)
     parser.add_argument("--clang", default="clang")
     parser.add_argument("--tool-prefix", default="arm-none-eabi-")
+    parser.add_argument("--disable-info", action="store_true", help="Omit optional title Info code, data and hooks")
     args = parser.parse_args(argv)
     profile = {}
     baseline = None
@@ -332,6 +351,8 @@ def main(argv: list[str] | None = None) -> dict:
         if not 0xc0 <= len(baseline) <= MAX_ROM_SIZE:
             raise ValueError("Input is not a supported-size GBA ROM")
         profile = load_profile(args.profile, baseline)
+        if args.disable_info:
+            profile = without_info(profile)
         if args.mode == "patch":
             payload, hooks = validate_install(profile, baseline)
             origin, capacity = ROM_BASE + payload["offset"], payload["size"]

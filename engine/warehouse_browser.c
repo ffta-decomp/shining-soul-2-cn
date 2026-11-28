@@ -6,7 +6,12 @@
 #define STASH_OFFSET 0x2E8u
 #define PAGE_OFFSET 0x72u
 #define ITEMS_BYTES 0x4B0u
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+#define TAIL_BYTES 8u
+#define TAIL_MAGIC 0x57424C31u
+#else
 #define TAIL_BYTES 0x200u
+#endif
 #define FAILURE 0xFFFFu
 #define CONTEXT_MAGIC 0x57425232u
 
@@ -30,7 +35,14 @@ struct Browser {
     u32 palette_owner;
     struct Owner owners[8];
 };
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+_Static_assert(sizeof(struct Browser) <= 512u, "bounded lazy browser");
+#ifndef WAREHOUSE_BROWSER_HOST_TEST
+_Static_assert(sizeof(void *) == 4u && TAIL_BYTES == 8u, "ARM owner tail");
+#endif
+#else
 _Static_assert(sizeof(struct Browser) <= TAIL_BYTES, "bounded character-owned tail");
+#endif
 _Static_assert(__builtin_offsetof(struct Browser, avatar) % 4u == 0u, "tile queue source alignment");
 _Static_assert(__builtin_offsetof(struct Browser, avatar_palette) % 4u == 0u, "palette queue source alignment");
 
@@ -141,11 +153,69 @@ static u8 *ground_items(void)
 #endif
 }
 
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+static void store_context(struct Browser *ctx)
+{
+    u8 *save=character();
+    if(!save) return;
+    /* Byte copies keep the 32-bit ARM layout and avoid unaligned host pointers. */
+    copy_bytes(save+CHARACTER_BYTES+4u,&ctx,sizeof(ctx));
+    write32(save+CHARACTER_BYTES,TAIL_MAGIC);
+}
+static struct Browser *context(void)
+{
+    u8 *save=character(); struct Browser *ctx;
+    if(!save || read32(save+CHARACTER_BYTES)!=TAIL_MAGIC) return (struct Browser *)0;
+    copy_bytes(&ctx,save+CHARACTER_BYTES+4u,sizeof(ctx));
+    if(!ctx) return ctx;
+#ifdef WAREHOUSE_BROWSER_HOST_TEST
+    if(!WarehouseBrowserHostAllocationValid(ctx,sizeof(*ctx))) return (struct Browser *)0;
+#else
+    {
+        u32 address=(u32)ctx,next,header;
+        if((address&3u) || address<0x02000010u || address>0x02040000u-sizeof(*ctx)) return (struct Browser *)0;
+        header=address-16u; next=*(volatile u32 *)(header+4u);
+        if(!(*(volatile u32 *)header&0x80000000u) || (next&3u) ||
+           next<address+sizeof(*ctx) || next>0x0203FFF0u ||
+           (*(volatile u32 *)next&0x7FFFFFFFu)!=header) return (struct Browser *)0;
+    }
+#endif
+    return ctx->magic==CONTEXT_MAGIC ? ctx : (struct Browser *)0;
+}
+static u32 pending_context(const struct Browser *ctx)
+{
+#ifdef WAREHOUSE_BROWSER_HOST_TEST
+    return WarehouseBrowserHostSourcePending(ctx,sizeof(*ctx));
+#else
+    u32 count=*(volatile u32 *)0x030023F8u;
+    u32 queue=*(volatile u32 *)0x030023FCu,index,base=(u32)ctx;
+    if(!count) return 0;
+    if(count>400u || (queue&3u) || queue<0x02000000u || queue>0x02040000u-count*12u) return 1;
+    for(index=0;index<count;++index) {
+        const volatile u32 *entry=(const volatile u32 *)(queue+index*12u);
+        u32 source=entry[0],bytes=(entry[2]&0x7FFFFFFFu)&~3u;
+        if(bytes && (source<=base ? base-source<bytes : source-base<sizeof(*ctx))) return 1;
+    }
+    return 0;
+#endif
+}
+void WarehouseBrowserCollectIdle(void)
+{
+    struct Browser *ctx=context(); u32 n;
+    if(!ctx || ctx->open) return; /* open1, or pinned/destroying2 */
+    for(n=0;n<8u;++n) if(ctx->owners[n].dirty) return;
+    if(pending_context(ctx)) return;
+    WarehouseBrowserAvatarRelease();
+    store_context((struct Browser *)0);
+    WarehouseBrowserNativeFree(ctx);
+}
+#else
 static struct Browser *context(void)
 {
     u8 *save = character();
     return save ? (struct Browser *)(void *)(save + CHARACTER_BYTES) : (struct Browser *)0;
 }
+#endif
 static u32 pages_valid(u32 pages) { return pages >= 1u && pages <= 5u; }
 static void release_pair(void *a,void *b) { if(a) WarehouseBrowserNativeFree(a); if(b) WarehouseBrowserNativeFree(b); }
 static u32 pair_valid(const u8 *a,const u8 *b)
@@ -154,6 +224,21 @@ static u32 pair_valid(const u8 *a,const u8 *b)
            b[ASSOCIATED_BYTES] == sum_complement(b,ASSOCIATED_BYTES) &&
            pages_valid(read16(a + PAGE_OFFSET));
 }
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+void WarehouseBrowserInitialize(void) { store_context((struct Browser *)0); }
+void WarehouseBrowserReset(void)
+{
+    struct Browser *ctx=context(); u32 n;
+    if(!ctx) { store_context((struct Browser *)0); return; }
+    /* Pin and stop new renderer submissions before yielding for VBlank. */
+    ctx->open=2u;
+    while(pending_context(ctx)) WarehouseBrowserNativeYield();
+    WarehouseBrowserAvatarRelease();
+    for(n=0;n<8u;++n) if(ctx->owners[n].dirty) WarehouseBrowserNativeFree(ctx->owners[n].dirty);
+    store_context((struct Browser *)0);
+    WarehouseBrowserNativeFree(ctx);
+}
+#else
 void WarehouseBrowserInitialize(void)
 {
     struct Browser *ctx = context();
@@ -168,17 +253,29 @@ void WarehouseBrowserReset(void)
     for(n=0;n<8u;++n) if(ctx->owners[n].dirty) WarehouseBrowserNativeFree(ctx->owners[n].dirty);
     fill_bytes(ctx,0,TAIL_BYTES);
 }
+#endif
 u32 WarehouseBrowserOpen(void *manager)
 {
     struct Browser *ctx=context();
     u8 *save=character();
     u8 *m=manager;
     u32 slot;
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+    if(!save || !m || read32(m)!=4u || read32(save+CHARACTER_BYTES)!=TAIL_MAGIC) return 0;
+#else
     if(!ctx || !m || read32(m)!=4u) return 0;
+#endif
     slot=read16(save+0x14u);
     if(slot>=8u || !pages_valid(read16(save+PAGE_OFFSET))) return 0;
-    if(ctx->magic!=CONTEXT_MAGIC) {
-        fill_bytes(ctx,0,TAIL_BYTES);
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+    if(!ctx) {
+        ctx=WarehouseBrowserNativeAllocate(sizeof(*ctx));
+        if(!ctx) return 0;
+        fill_bytes(ctx,0,sizeof(*ctx)); ctx->magic=CONTEXT_MAGIC; ctx->active=slot;
+        store_context(ctx);
+    }
+#endif
+    if(ctx->magic!=CONTEXT_MAGIC) {        fill_bytes(ctx,0,TAIL_BYTES);
         ctx->magic=CONTEXT_MAGIC; ctx->active=slot;
     }
     if(ctx->active!=slot) return 0;
@@ -195,7 +292,11 @@ u32 WarehouseBrowserOpen(void *manager)
 u32 WarehouseBrowserReady(void *manager)
 {
     struct Browser *ctx=context();
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+    return ctx && ctx->magic==CONTEXT_MAGIC && ctx->open==1u && manager && read32(manager)==4u;
+#else
     return ctx && ctx->magic==CONTEXT_MAGIC && ctx->open && manager && read32(manager)==4u;
+#endif
 }
 u16 *WarehouseBrowserCaption(void) { struct Browser *c=context(); return c && c->magic==CONTEXT_MAGIC ? c->avatar.caption : (u16 *)0; }
 u32 *WarehouseBrowserUiState(void) { struct Browser *c=context(); return c && c->magic==CONTEXT_MAGIC ? &c->ui_state : (u32 *)0; }
@@ -243,6 +344,42 @@ u32 WarehouseBrowserPrepareMutation(void *manager)
     }
     return 1;
 }
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+u32 WarehouseBrowserSelect(void *manager,u32 slot)
+{
+    struct Browser *ctx=context(); struct Owner *owner; u8 *m=manager,*buffer=(u8 *)0;
+    const u8 *items; u32 associated_crc;
+    if(!WarehouseBrowserReady(manager) || slot>=8u) return 0;
+    if(!((!read16(m+0xF4u) && read32(m+0x1Cu)==22u) ||
+         (read16(m+0xF4u) && read32(m+0x1Cu)==0u))) return 0;
+    if(slot==ctx->selected) return 1;
+    owner=&ctx->owners[slot];
+    if(slot==ctx->active) items=character()+STASH_OFFSET;
+    else if(owner->dirty) items=owner->dirty;
+    else {
+        if(owner->known && !owner->valid) return 0;
+        buffer=WarehouseBrowserNativeAllocate(SECTOR_BYTES);
+        if(!buffer) return 0;
+        WarehouseBrowserNativeRead(slot+8u,0,buffer,ASSOCIATED_BYTES+1u);
+        if(buffer[ASSOCIATED_BYTES]!=sum_complement(buffer,ASSOCIATED_BYTES)) goto invalid;
+        associated_crc=crc32(buffer,ASSOCIATED_BYTES,0,0);
+        WarehouseBrowserNativeRead(slot,0,buffer,SECTOR_BYTES);
+        if(buffer[CHARACTER_BYTES]!=sum_complement(buffer,CHARACTER_BYTES) || !pages_valid(read16(buffer+PAGE_OFFSET))) goto invalid;
+        owner->known=owner->valid=1; owner->pages=read16(buffer+PAGE_OFFSET);
+        owner->associated_crc=associated_crc; owner->primary_crc=crc32(buffer,CHARACTER_BYTES,0,0);
+        copy_bytes(owner->name,buffer,16); owner->character_class=read16(buffer+0x10u); owner->appearance=read16(buffer+0x12u);
+        items=buffer+STASH_OFFSET;
+    }
+    WarehouseBrowserAvatarRelease(); flush_window(ctx,m); copy_bytes(m+0x104u,items,ITEMS_BYTES);
+    ctx->selected=slot;
+    if(slot==ctx->active) owner->pages=read16(character()+PAGE_OFFSET);
+    write32(m+0x48u,owner->pages); write32(m+0x44u,0);
+    if(buffer) WarehouseBrowserNativeFree(buffer);
+    return 1;
+invalid:
+    owner->known=1; owner->valid=0; WarehouseBrowserNativeFree(buffer); return 0;
+}
+#else
 u32 WarehouseBrowserSelect(void *manager,u32 slot)
 {
     struct Browser *ctx=context(); struct Owner *owner; u8 *m=manager;
@@ -282,6 +419,7 @@ u32 WarehouseBrowserSelect(void *manager,u32 slot)
     release_pair(a,b);
     return 1;
 }
+#endif
 void WarehouseBrowserClose(void *manager)
 {
     struct Browser *ctx=context(); u8 *m=manager;
@@ -292,6 +430,64 @@ void WarehouseBrowserClose(void *manager)
     write32(m+0x48u,read16(character()+PAGE_OFFSET));
     ctx->selected=ctx->active; ctx->open=0;
 }
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+u32 WarehouseBrowserSave(void)
+{
+    struct Browser *ctx=context(); u8 *save=character(),*state=associated(),*ground=ground_items(),*buffer;
+    u32 slot,n,result=FAILURE;
+    if(!save || !state || !ground) return FAILURE;
+    slot=read16(save+0x14u);
+    if(slot>=8u || !pages_valid(read16(save+PAGE_OFFSET)) || (ctx && ctx->open)) return FAILURE;
+    buffer=WarehouseBrowserNativeAllocate(SECTOR_BYTES);
+    if(!buffer) return FAILURE;
+    if(ctx) ctx->open=2u; /* Pin across native calls; collector cannot race. */
+    if(ctx) for(n=0;n<8u;++n) if(ctx->owners[n].dirty) {
+        struct Owner *owner=&ctx->owners[n];
+        if(n==slot || !owner->valid || !pages_valid(owner->pages)) goto done;
+        WarehouseBrowserNativeRead(n+8u,0,buffer,ASSOCIATED_BYTES+1u);
+        if(buffer[ASSOCIATED_BYTES]!=sum_complement(buffer,ASSOCIATED_BYTES) ||
+           crc32(buffer,ASSOCIATED_BYTES,0,0)!=owner->associated_crc) goto done;
+        WarehouseBrowserNativeRead(n,0,buffer,SECTOR_BYTES);
+        if(buffer[CHARACTER_BYTES]!=sum_complement(buffer,CHARACTER_BYTES) ||
+           crc32(buffer,CHARACTER_BYTES,0,0)!=owner->primary_crc) goto done;
+    }
+    copy_bytes(state+0x1DCu,ground,0x200u);
+    WarehouseBrowserNativeRead(slot,0,buffer,SECTOR_BYTES);
+    copy_bytes(buffer,save,CHARACTER_BYTES); buffer[CHARACTER_BYTES]=sum_complement(buffer,CHARACTER_BYTES);
+    if((WarehouseBrowserNativeProgram(slot,buffer)&0xFFFFu) || WarehouseBrowserNativeVerify(slot,buffer)) goto done;
+    WarehouseBrowserNativeRead(slot+8u,0,buffer,SECTOR_BYTES);
+    copy_bytes(buffer,state,ASSOCIATED_BYTES); buffer[ASSOCIATED_BYTES]=sum_complement(buffer,ASSOCIATED_BYTES);
+    if((WarehouseBrowserNativeProgram(slot+8u,buffer)&0xFFFFu) || WarehouseBrowserNativeVerify(slot+8u,buffer)) goto done;
+    if(ctx) for(n=0;n<8u;++n) if(ctx->owners[n].dirty) {
+        struct Owner *owner=&ctx->owners[n];
+        WarehouseBrowserNativeRead(n,0,buffer,SECTOR_BYTES);
+        copy_bytes(buffer+STASH_OFFSET,owner->dirty,ITEMS_BYTES); write16(buffer+PAGE_OFFSET,owner->pages);
+        buffer[CHARACTER_BYTES]=sum_complement(buffer,CHARACTER_BYTES);
+        if((WarehouseBrowserNativeProgram(n,buffer)&0xFFFFu) || WarehouseBrowserNativeVerify(n,buffer)) goto done;
+        owner->primary_crc=crc32(buffer,CHARACTER_BYTES,0,0);
+        WarehouseBrowserNativeFree(owner->dirty); owner->dirty=(u8 *)0;
+    }
+    result=0;
+done:
+    WarehouseBrowserNativeFree(buffer);
+    if(ctx) ctx->open=0;
+    if(!result) WarehouseBrowserCollectIdle();
+    return result;
+}
+u32 WarehouseBrowserLoad(u32 slot)
+{
+    u8 *save=character(),*state=associated(),*a,*b; u32 result=0;
+    if(slot>=8u || !save || !state) return 0;
+    a=WarehouseBrowserNativeAllocate(SECTOR_BYTES);
+    if(!a) return 2u; /* Bridge yields/retries without retaining scratch. */
+    b=WarehouseBrowserNativeAllocate(0x520u);
+    if(!b) { WarehouseBrowserNativeFree(a); return 2u; }
+    WarehouseBrowserNativeRead(slot,0,a,SECTOR_BYTES); WarehouseBrowserNativeRead(slot+8u,0,b,ASSOCIATED_BYTES+1u);
+    if(!pair_valid(a,b)) goto done;
+    WarehouseBrowserReset(); copy_bytes(save,a,CHARACTER_BYTES); copy_bytes(state,b,ASSOCIATED_BYTES); result=1;
+done: release_pair(a,b); return result;
+}
+#else
 u32 WarehouseBrowserSave(void)
 {
     struct Browser *ctx=context(); u8 *save=character(),*state=associated(),*ground=ground_items();
@@ -340,6 +536,7 @@ u32 WarehouseBrowserLoad(u32 slot)
 done: release_pair(a,b); return result;
 }
 
+#endif
 /* Palette leases require both native enemy and object registries
  * to return the same physical OBJ bank4..6.
  * A ROM palette pointer is a distinct key from native u16 enemy species IDs.
@@ -396,7 +593,12 @@ void WarehouseBrowserAvatarRelease(void)
 u32 WarehouseBrowserAvatarAcquire(u32 key,u16 selector)
 {
     struct Browser *c=context(); u16 lease,object_lease;
-    if(!c || c->magic!=CONTEXT_MAGIC || !c->open ||
+    if(!c || c->magic!=CONTEXT_MAGIC ||
+#ifdef WAREHOUSE_BROWSER_LAZY_CONTEXT
+       c->open!=1u ||
+#else
+       !c->open ||
+#endif
        (key&3u) || key<0x08000000u || key>0x09FFFFE0u) return 0xFFFFu;
     if(palette_registry_current(c,0u) && palette_registry_current(c,1u) && c->palette_key==key &&
        c->palette_selector==selector && c->palette_owner==c->selected) return c->palette_lease;

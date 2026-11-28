@@ -17,6 +17,9 @@
     },
     "sources": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^engine/"}},
     "defines": {"type": "object", "additionalProperties": {"$ref": "#/$defs/integer"}},
+    "info": {"type": "string", "pattern": "^config/"},
+    "info_features": {"type": "array", "maxItems": 4, "items": {"type": "string", "maxLength": 22}},
+    "info_version": {"type": "string", "maxLength": 22},
     "bindings": {
       "description": "Absolute DATA symbols only. Never bind a C function declaration to a numeric address: GNU ld may generate an ARMv4T-unsafe interworking veneer. Native calls require a correctly typed ARM/Thumb ASM export with explicit BX interworking. Odd ROM-range values are rejected; even values must also not represent function imports.",
       "type": "object",
@@ -46,6 +49,7 @@
           "symbol": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
           "thumb": {"type": "boolean"},
           "state": {"enum": ["arm", "thumb"]},
+          "feature": {"const": "info"},
           "purpose": {"type": "string", "minLength": 1}
         },
         "allOf": [

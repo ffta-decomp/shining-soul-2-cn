@@ -1,98 +1,61 @@
-# Title Info UI: pending review
+# Title Info UI
 
-No Info hook or renderer is installed in either accepted profile. Proposed
-controls: Select on Press Start opens; B closes; Up/Down or L/R changes page,
-A advances overflow. Catalogue: About, Authors, Features, Build. Credits would
-distinguish `Patch: bhe`, `Base: PGCG`, `Repair: suni007`; generated profile/build
-labels must describe only the selected profile. A combined patch is also pending
-review and must not be listed as an existing feature.
+The combined profile enables Info by default. On Press Start, **Select** opens;
+Up/Down or L/R changes About/Authors/Features/Build; A advances, B closes.
+After Start, native selection behavior remains. Build with `--disable-info` to
+omit Info code, page data and all five title installation sites.
 
-## Verified native boundary
+Combined ROM: `c4337dae9107b3f7d2ee229494df42cca138b84c1a7ed0ef4d20f92fd6197512`.
+Info-off ROM: `dd87f107a27880293a6a9ce8dc192429e50b17fdd7c75bad4b02f5500b398ac8`.
+Both use the authenticated repaired SC baseline in [ROM structure](rom-structure.md).
 
-Actual bindings use repaired SC SHA-256
-`45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989`.
+## Implementation and ownership
 
-| Role | JP-derived SC address / fact |
+`config/info.json` separates patch author bhe from PGCG base and suni007 repair
+credits. `tools/build_info.py` generates feature labels and a source-content
+fingerprint for the actual selected build. It renders independently authored
+5×7 ASCII lettering; no FFTA source, title addresses, game font or extracted
+asset is copied. Overlong text or unsupported glyphs fail the build.
+
+| Native binding | Installed behavior |
 | --- | --- |
-| Title task / starter | `080024B4` / `08002808` |
-| Task control / selection | `030028B0` / `030028D8` |
-| Input loop | `08002628..080026F0`; started/running in r8/r9 |
-| Press Start test | `08002694..080026A8`, pressed bit 8 |
-| Display shadow | `0300133C` |
-| Pressed / held / directional repeat | `030013C4` / `030013AC` / `030013A8` |
-| Repeat timer, not keys | `030013C0` |
+| `080024B4` / `08002808` | Title task / starter |
+| `030028B0` | Task control; allocation pointer at `+20`, active flag at `+8` |
+| `0800280A`, `8020→8220` | Allocation 512→520 bytes; original stack top stays base `+1FC` |
+| `08002814` / pointer `08002818` | Initialize signature/state at base `+200/+204`; replay native setup, resume `0800281D` |
+| `08002628` / pointer `0800262C` | Input bridge; consumed modal frame resumes `080026AB`; native paths resume `08002695/08002631` |
+| `030013C4` / `030013A8` | Pressed keys / directional repeat; `030013C0` is a timer, not keys |
+| `08008B18` | Existing combined frame bridge calls `TitleInfoDraw`; no competing frame hook |
 
-Task control `+C` becomes a resume PC after Yield; it is not a stable callback
-identity. Native task allocation is `200` hex bytes, stack top base `+1FC`.
-Observed running SP is four modulo eight. Preserve exact SP and callee-saved
-registers and align new C calls; do not borrow native locals for modal state.
+C calls align SP to eight bytes and restore exact native SP/registers. Context
+access requires an allocated, reciprocal native heap span of at least 520 bytes
+and the signature. Old CPU/RAM snapshots are not a valid substitute for cold boot.
+Only the eight-byte title tail is added: no RAM framebuffer or other allocation.
 
-Before Start, native input accepts pressed Start only. After Start, Up/Down
-repeats and A select; held Start plus A has a special path to preserve. Select
-bit 4 has no native title branch. Paired fresh-core runs (1,200 frames, then
-Select3/release60 versus idle63) had identical complete VRAM/palette/OAM/IO;
-after Start, Select also left title state unchanged. This establishes the
-tested title route only, not all in-game Select combinations.
+Four pre-rendered pages occupy 80 KiB ROM. Each frame queues one 20,480-byte
+aligned copy and forty 32×32 objects for a padded 256×160 surface, visible at
+240×160. ROM sources remain valid through VBlank. Preflight requires OAM count
+<=88, tile cursor <=384, queue count <400, OBJ base `06010000`, 1D OBJ mapping
+and palette14 colors 1=`24E0`, 15=`FFFF`. Any failure refuses opening or closes
+the modal; it never traps input behind an invisible page.
 
-Proposed eight-byte hook `08002628` expects `4146002932D00648`. Replay:
-`r1=r8; compare zero; zero→Thumb08002695; otherwise r0=030013A8→08002631`.
-Open only before Start. While modal, consume its keys; closing must not leak
-A/B/Start/Select into native title transitions. Failure to obtain render budget
-must retain native input behavior.
+No BG, palette or font memory is rewritten. After successful preflight, existing
+Press Start objects are hidden for that frame so their lower OAM indices cannot
+cover Info; affine attribute 3 remains untouched. Native emission rebuilds them
+when closed. Unused memory/palette leftovers are never treated as ownership.
 
-## Display and resource ownership
+## Acceptance and limits
 
-Measured title `DISPCNT=1240`: BG1 and 1D OBJ. BG1 `1D00` uses tiles
-`06000000..06004FFF` and map `0600E800..0600EFFF`. BG0 `1C08` is disabled,
-but its apparent unused memory is not a lease. Press Start resource `50000`
-uses three 32×16 objects, 24 tiles at `06010000..060102FF`, palette 14.
-Background resource `37` loads at `08002594..0800259E`.
+Exact Info-on cold boot passed four pages, L/R reversal, B close, ten open/close
+cycles, Start/Continue, character selection and entry into the world. Allocation
+stayed 520 bytes; free heap payload stayed 251,800 bytes. Closed-title pixels and
+native Press Start tiles matched an independent equal-duration idle run exactly.
+Info-off Select3/release60 matched idle63 in pixels, full VRAM, OAM and palette;
+allocation stayed 512 bytes and Start worked. No state input or RAM edits were
+used. Build tests verify Info-off original title bytes, no linked Info pages/code,
+BPS replay, reproducibility and unchanged legacy GEAR05/warehouse09 hashes.
 
-The preferred proposal is an opaque, host-generated OBJ surface, leaving native
-BG/font/blend data untouched. A padded 256×160 4bpp page occupies 20,480 ROM
-bytes and forty 32×32 objects; only 240 pixels are visible. Existing title OBJ
-palette14 has color1=`24E0`, color15=`FFFF`; verify those values before use.
-Zero is transparent, so opaque background must use a nonzero index.
-
-Preflight the whole page: OAM count <=88, tile cursor <=384, queue count <400,
-OBJ base `06010000`. Submit through native QueueCopy with aligned lengths and
-persistent ROM sources. Compose the existing `08008B18` frame service rather
-than installing competing hooks. Closing stops Info emission; verify native
-unused-OAM clearing removes it. Palette/VRAM leftovers do not establish ownership.
-VBlank transfer cost still requires measurement; byte-budget checks alone are
-not frame-timing acceptance.
-
-## Proposed source and memory budget
-
-Reuse portable FFTA `patch/info/src/plugin_info_ui.c` page/input/layout logic,
-not `plugin_info_title.c`, FFTA addresses or extracted FFTA fonts. A publicly
-exported fixed revision and redistribution terms still need to be resolved;
-local files alone are insufficient provenance. Use an independently licensed
-build-time font, initially ASCII if needed. Never embed game glyphs/atlases.
-
-Proposed files are `engine/info_title.c/.s`, authored `config/info.json` and
-`tools/build_info.py`, with optional profile integration and tests. Generated
-page tiles remain external build output. The current `4000`-byte payload
-reservation is insufficient; enlarge only in authenticated zero fill while
-preserving repair fragments `1000000..1000027` and `1000040..100005F`.
-
-The title allocation proposal is **512+8 bytes**, retaining original stack top:
-32-bit signature plus packed open/page/scroll state. Pre-rendered ROM pages
-need no RAM framebuffer or BG/palette backup. This replaces the earlier
-unnecessary 64-byte upper-bound proposal; neither allocation change is
-implemented. No character/SAV field or Flash access is needed.
-
-## Acceptance required after review
-
-1. Validate source/font provenance, layout/payload bounds, deterministic builds
-   and Info-off equivalence to each existing independent profile.
-2. Exact-ROM cold boot: Select open, paging/overflow, B close, held/simultaneous
-   keys, repeated entry and title/character-screen returns.
-3. Check native stack/heap ownership, OAM/tile/queue maxima and measured frame
-   timing. No persistent growth or queued-source lifetime violation.
-4. New Game/Continue and native text must survive closing. Repeat ordinary native
-   save and fresh-core battery-only load plus each profile's gameplay regressions.
-
-External host-rendered previews are layout studies, not emulator acceptance.
-The pinned [EU source guide](https://github.com/MatyMeatBoy/SS2Decomp/blob/42f75d70933a0dbf45dbb22f0b0c5eb3fffe0f3b/src/code_08002118.c)
-helped locate roles; all installed bindings must use the actual JP evidence.
+These are emulator results. Host execution time showed no abnormal pause, but
+GBA VBlank transfer cycles and physical hardware timing have not been measured.
+See [testing](emulator-testing.md) for combined gameplay/save acceptance and
+[distribution](distribution.md) for capture/resource restrictions.
