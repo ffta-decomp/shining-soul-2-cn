@@ -1,5 +1,7 @@
 # 光明之魂 2：简体版补丁
 
+项目公开源代码：[ffta-decomp/shining-soul-2-cn](https://github.com/ffta-decomp/shining-soul-2-cn)。仓库及 Git 历史不含 ROM 本体、生成补丁或提取资源。
+
 提供两个独立功能补丁，均使用 **PGCG + suni007 简体修复版**作为输入。
 **二选一直接构建，不可互相叠加。** 仓库浏览器保留各角色自己的仓库，不合并存档。
 
@@ -77,7 +79,7 @@ python3 -B -m unittest discover -s tests -v
 
 ROM、提取的文字／字体／图块、字体图集、即时状态、内存转储、任意截图及生成补丁不进入 Git 或源码包。用户已明确授权两类有限例外：
 
-- 专用生成测试 SAV：仅限 `tests/fixtures/soul-forge/`、`soul-accessory/`、`warehouse-browser/`，随附 manifest；不来自已有用户进度，测试应使用副本。
+- 专用生成测试 SAV（已明确授权公开，不含已有用户进度）：仅限 `tests/fixtures/soul-forge/`、`soul-accessory/`、`warehouse-browser/`，随附 manifest；不来自已有用户进度，测试应使用副本。
 - README 使用的上述五张精选真实截图：仅限 `docs/screenshots/` 中列明的文件及来源记录；此授权不涵盖其他游戏资源或任意捕获。
 
 原版 PGCG 简体保留独立对照配置。历史候选、原始测试 SAV 及各自证据保持区分；模拟器保存／冷读成功不等于实体卡带或联机支持。

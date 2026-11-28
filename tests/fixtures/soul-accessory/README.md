@@ -1,7 +1,7 @@
 # Generated second-accessory battery fixtures
 
 These two 65,536-byte test battery saves were explicitly authorized for the
-private repository. They are generated fixtures, not an existing user's save.
+repository, including public distribution authorized on 2026-11-28. They are generated fixtures, not an existing user's save.
 The matching combined ROM hash and complete provenance are in `manifest.json`.
 
 `before.sav` has two controlled rings in bag indices 7 and 8: kind 6, definition

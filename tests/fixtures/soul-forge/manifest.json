@@ -162,5 +162,6 @@
     "limitations": "Controlled rare-item fixture and existing positive-result CPU/RAM fixture reused for writer; cold process is battery-only. No physical cartridge or multiplayer claim.",
     "private_report_sha256": "d5f4f6defcbf98a4be1abd49f1b35b8194698141b850405f19fdb5a907e2826c",
     "saved_battery_location": "External analysis/soul-forge-native-saves-gear03/after.sav; original committed forge02 fixture pair preserved."
-  }
+  },
+  "public_distribution_authorization": "Owner explicitly authorized publishing these generated test SAVs on 2026-11-28; no existing user save included."
 }

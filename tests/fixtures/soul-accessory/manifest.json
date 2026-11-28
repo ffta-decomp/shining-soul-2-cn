@@ -177,5 +177,6 @@
       "legacy_map_only_during_all_black_native_loading": true,
       "external_report_sha256": "694c4665e3ee03d5b2c42e65af4930bed47f9cbf2169cab7a8ee09bdbdf25240"
     }
-  }
+  },
+  "public_distribution_authorization": "Owner explicitly authorized publishing these generated test SAVs on 2026-11-28; no existing user save included."
 }

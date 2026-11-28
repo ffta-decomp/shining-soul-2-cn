@@ -1,7 +1,7 @@
 # Generated soul-forging battery fixtures
 
 The owner explicitly authorized committing these two generated **test saves**
-to the private project. They are not copies of an existing user's progress.
+to the project; public distribution was separately authorized on 2026-11-28. They are not copies of an existing user's progress.
 Both files are native 65,536-byte battery saves, not emulator save states.
 No ROM, extracted text, font, screenshot or RAM capture is included here.
 

@@ -1,7 +1,7 @@
 # Generated battery test fixtures
 
-The owner explicitly authorized these game-generated test SAVs in this private
-repository. They contain controlled test characters, not imported user progress.
+The owner explicitly authorized public distribution of these generated test
+SAVs on 2026-11-28. They contain controlled test characters, not imported user progress.
 Each fixture directory records its exact ROM/core identity, generation steps,
 RAM injection boundary where applicable, native save writer, fresh-process
 battery reload and expected item records.

@@ -1,5 +1,7 @@
 # Shining Soul II: Simplified Chinese patches
 
+Source repository: [ffta-decomp/shining-soul-2-cn](https://github.com/ffta-decomp/shining-soul-2-cn). Neither the current tree nor Git history includes a ROM, generated patch or extracted game resource.
+
 Two independent feature patches target the original **PGCG + suni007 Simplified
 Chinese repair edition**. **Build either directly from that input; do not stack
 them.** The warehouse browser preserves each character's own bank.
