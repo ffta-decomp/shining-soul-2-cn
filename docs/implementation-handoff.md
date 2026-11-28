@@ -162,3 +162,51 @@ or failed allocation refuses mutation; a foreign verification failure is not
 promised recoverable by retry. [Testing](emulator-testing.md) separates these
 routes, host failure cases and hardware limits. Info uses an additional eight
 bytes in the title allocation, independent of character/browser ownership.
+
+## Native difficulty and hidden-class research
+
+Bindings below use the original repaired SC hash in [ROM structure](rom-structure.md),
+not inferred EU addresses. These are native behavior findings, not new patches.
+
+| Subject | Verified address / interpretation |
+| --- | --- |
+| Advanced session mode | `03003518` bit `200`; set/clear/query `0800C758/C76C/C780` |
+| Enemy bank selection | Spawn `08015EDC..08015EE4` adds 197 to the species index in Advanced; definitions `08440B58`, stride `24C`, pointer at actor `+450` |
+| HP initialization | `08017CE4..08017D00`: three times scaled signed definition `+17A`, stored at actor `+5C/+1D6`; single-player rate is 100% |
+| Saved mode carrier | Associated `+2C` bit `200` becomes summary `+7` if word 0 is 3/4; `08002D8A` clears it when resume position `+1E=FFFF`; `0807ADAA` restores accepted mode |
+| Separate progress | Normal associated `+4/+8`, Advanced `+C/+10`; save `0806549A..080654CE` copies the matching scene pair |
+| Hidden-class predicate | `0807ABFC` checks eight valid paired saves; associated `+4` bit `1000` in any owner enables the creation gate |
+| Creation gate | `080036F4` second task argument, live SP `+490`; `08003BD4..08003BE2` changes navigation target 6 to raw class 8 |
+| Native progress writer | `080590A0(level)` ORs `1<<(level-1)` into scene `+74` (Normal) or `+7C` (Advanced); Normal index 13 feeds the hidden-class bit through native save copyback |
+
+Reproduce difficulty by stopping at `08015EDC` in the same native opening
+snapshot: both branches use controlled species register r5=0, preserving other
+flags while toggling `03003518` bit `200`; continue to `08017D20`. Native
+Normal/Advanced select definitions 0/197 and produce HP 30/360. This proves
+alternate definitions, not a global multiplier or natural Advanced unlock.
+Counterexample: tutorial definitions 196/393 both yield 60 HP; that encounter
+alone cannot establish that the difficulty flag has no effect.
+
+Player-count table `08494FFC` has 12-byte records. Controlled native count 1..4
+yields HP 60/108/144/180 and attack base 8/13/14/15. Record `+0` scales HP;
+`+4` adjusts definition `+174` through actor `+378` into attack `+1CC`
+(`0801C574..0801C584`), consumed by damage code `0801EBAA..0801EBD4`.
+The third word has no identified consumer; do not call it XP or gold.
+Overriding a native count return is not real multiplayer acceptance.
+
+Old-format battery cold tests reach `0807ADCE` through native Continue: valid
+word0=3/4, `+2C bit200` and controlled `+1E=0` restore Advanced; word0=2,
+invalid checksum, or `+1E=FFFF` do not. No invented level was entered. Native
+snapshot writers `08062798/080628CE` copy `03003518 & FFFFFEFF` into associated
+`+2C`, retaining bit9. These tests establish resume guards, not natural unlock.
+
+Reproduce the hidden gate using copies of the original two-role battery:
+set slot 0 associated sector 8 `+4` bit `1000`, recompute complemented-byte-sum
+at `+51C`, then cold-boot the native ROM and enter character creation. Gate=1
+and native Left navigation selects raw class 8. The same flag with invalid
+checksum yields gate=0 and class 6. Only file offsets `8005/851C` change;
+the original battery remains untouched. This is a controlled save experiment,
+not a naturally played unlock. The progress writer/callers support a Normal
+index-13 completion flag; its named area/boss and natural route remain unverified.
+Normalizer `0801DC54` maps 8 to 6 for some consumers, which does not establish
+complete class equivalence. No persistent RAM or save layout is added.

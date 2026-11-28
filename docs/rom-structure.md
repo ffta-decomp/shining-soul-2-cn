@@ -36,7 +36,7 @@ removed command; byte-diff volume is not new gameplay-code volume.
 | --- | --- |
 | `EE04` | Far stub to `09000040`, return `0800EE0C`; extended predicate described below |
 | `7A9D2`, literal `7AA78` | Redirect to `09000000`, then return `0807A9D4` |
-| `7D638` | Argument 0→13 before native placement `0807C604`; visible purpose not established |
+| `7D638` | `0020→0D20`: native placement location 0→13; active bag record vs staged bank record, detailed below |
 | `7FF84` | Input mask `40→20`; controlled original/repair comparison confirms forge Up-navigation regression; GEAR restores `40` |
 
 The upper 16 MiB contains only two occupied spans: `1000000..1000027` and
@@ -57,6 +57,17 @@ bit `100` of the first value if the AND is zero. Its condition-code behavior
 is proven; the gameplay meaning remains unknown. Original Thumb `MOV PC`
 returns preserve instruction state with even targets; new `BX` imports must
 use the correct Thumb bit rather than copy that convention blindly.
+
+Placement `0807C604` dispatches through `0807C620`: location 0 enters `0807C664`
+and writes 16 bytes to `character+158+16*index`; location 13 enters `0807C754`
+and writes to `manager+104+16*index`. At the repaired call, r1 is manager `+20`
+(source index), r2 is held item `+F4`; the preceding branch caps a bag currency
+stack at 100,000. At native placement entry, a controlled same-state test with
+index 1 confirmed location 0 overwrites only bag1, while 13 writes only staged
+bank1; each copies the exact held 16 bytes, without Flash/heap changes.
+The dispatcher is byte-identical in original/repair/combined ROMs. This proves
+the destination effect, not natural currency-overflow reproduction or the
+repair's full gameplay scope. This is not a Soul-forging enhancement.
 
 ## Resource commands: evidence and unknowns
 
