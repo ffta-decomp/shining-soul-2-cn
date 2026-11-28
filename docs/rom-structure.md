@@ -65,9 +65,16 @@ and writes to `manager+104+16*index`. At the repaired call, r1 is manager `+20`
 stack at 100,000. At native placement entry, a controlled same-state test with
 index 1 confirmed location 0 overwrites only bag1, while 13 writes only staged
 bank1; each copies the exact held 16 bytes, without Flash/heap changes.
-The dispatcher is byte-identical in original/repair/combined ROMs. This proves
-the destination effect, not natural currency-overflow reproduction or the
-repair's full gameplay scope. This is not a Soul-forging enhancement.
+The dispatcher is byte-identical in original/repair/combined ROMs.
+A cold-start, native-button overflow experiment now establishes the repair's
+purpose in one concrete case: bag24 has 99,999 gold, bank1 has 1,000 and bag1
+contains a herb. Withdraw bank1 and merge into bag24. At `7D638`, r1 is the
+**bank source index 1**, not the bag destination index 24. Original location0
+replaces bag1 with 999 gold while leaving bank1 at 1,000: 101,999 total and a
+lost herb. Repair location13 preserves the herb and leaves bank1 at 999:
+100,999 total, conserving the input. Both outcomes survive native Save and
+fresh-process battery-only load. Initial amounts and NPC entry are controlled;
+all transfers use buttons. This is a bank-currency fix, not a Soul-forging fix.
 
 ## Resource commands: evidence and unknowns
 
