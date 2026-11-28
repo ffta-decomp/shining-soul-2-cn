@@ -22,6 +22,8 @@ gold and the forging accumulator remain unchanged. See [forging](docs/soul-forgi
 
 ![Two equipped accessories and alignment](docs/screenshots/gear-accessory-equipped.png)
 
+[Implementation handoff](docs/implementation-handoff.md): native accessory calculation, previews, forge transactions and evidence boundaries.
+
 ## Independent warehouse browser
 
 In the bank, use **L / R** to browse created characters and their unlocked pages.

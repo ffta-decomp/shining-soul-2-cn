@@ -1,7 +1,12 @@
 # Soul forging: accepted implementation and evidence
 
-Status: implemented in GEAR03 together with enemy HP bars and the second
-accessory slot. Exact GEAR03 ROM SHA-256:
+Current profile: GEAR05, with unchanged recipe semantics and the accessory
+artwork fix. Current ROM SHA-256:
+`90fafad88d0c1b79e796585c11f3e935d8603d2a88c1d959d908fc9940c5aad1`.
+
+The source-level transaction and effect contract is in the
+[implementation handoff](implementation-handoff.md). The native forging
+positive case was repeated on GEAR05. Historical GEAR03 ROM SHA-256:
 `5812113d179fb1fd858ff30273a227249bf8fb2c64f4cb43eabb7b641f67200e`.
 The profile builds directly from the original pinned repair input, not another
 patched ROM. The independent warehouse browser is a different baseline patch;

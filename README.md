@@ -17,6 +17,8 @@ GEAR05 已回归验证首战血条、魂强化正例、饰品显示与双属性�
 
 ![双饰品装备及对齐](docs/screenshots/gear-accessory-equipped.png)
 
+[实现细节与交接](docs/implementation-handoff.md)：双饰品结算、预览处理、魂强化事务及验证边界。
+
 ## 独立仓库浏览器
 
 在银行界面用 **L / R** 浏览已创建角色及其解锁的仓库页，按原生 **A** 拿取／放入、**B** 取消或退出。

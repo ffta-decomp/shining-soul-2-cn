@@ -1,5 +1,8 @@
 # Repurposed soul equipment slot
 
+For the end-to-end storage/calculation/preview contract, read the
+[implementation handoff](implementation-handoff.md).
+
 The combined enhancement profile uses the original soul equipment record as a
 second accessory slot. The original accessory slot remains available. Bag souls
 remain kind 7 and feed the deterministic forging recipe.
