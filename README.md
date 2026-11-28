@@ -44,6 +44,7 @@ python3 -B -m unittest discover -s tests -v
 
 ## 开发与验证
 
+- [第四版改动与体验评估（2026-11-28）](docs/hackrom-v4-assessment-2026-11-28.md)
 - [六项改版目标：结构、字节证据与复现](docs/hack-research.md)
 - [关键代码、地址与内存生命周期](docs/implementation-handoff.md)
 - [ROM 结构与修复版差异：32 MiB 中放了什么](docs/rom-structure.md)

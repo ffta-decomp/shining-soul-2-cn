@@ -44,6 +44,7 @@ Input SHA-256: `45ac38bb1bfba779592b5c79ce94982cf7c00fda5b3c5b84735e55c77d6fc989
 
 ## Development and validation
 
+- [V4 hack assessment (2026-11-28, Chinese)](docs/hackrom-v4-assessment-2026-11-28.md)
 - [Six reference hack targets: native structures, bytes and reproduction](docs/hack-research.md)
 - [Code, addresses and memory lifetime](docs/implementation-handoff.md)
 - [ROM layout and repair-edition differences](docs/rom-structure.md)
