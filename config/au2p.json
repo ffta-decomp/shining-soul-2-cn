@@ -1,0 +1,13 @@
+{
+  "rom": {
+    "game_code": "AU2P",
+    "revision": 0,
+    "size": 16777216,
+    "sha256": "e5c64a1740263e9b26120e487f3688fbbf7b3954a2c043c0d84c333df467e0b2"
+  },
+  "patch": {
+    "offset": 31457280,
+    "capacity": 524288,
+    "output_size": 33554432
+  }
+}
