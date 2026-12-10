@@ -16,6 +16,7 @@ volatile u16 WarehouseBrowserUiHostInput[3];
 volatile u16 WarehouseBrowserUiHostHudMap[1024];
 static unsigned owner, active, mask, counts[8], selects, mutations, allow_mutation, prints, rows;
 static u32 ui;
+static u8 page_keys;
 static u16 caption[32], name[8] = {0xB1,0xDC,0xD5,0xE8,0xFFFD,0,0,0};
 static u32 *field(unsigned off) { return (u32 *)(manager.bytes + off); }
 u32 WarehouseBrowserReady(void *m) { return m == manager.bytes; }
@@ -32,6 +33,7 @@ u32 WarehouseBrowserPrepareMutation(void *m) { assert(m == manager.bytes); ++mut
 const u16 *WarehouseBrowserName(void) { return name; }
 u16 *WarehouseBrowserCaption(void) { return caption; }
 u32 *WarehouseBrowserUiState(void) { return &ui; }
+u8 *WarehouseBrowserPageKeys(void) { return &page_keys; }
 void WarehouseBrowserUiNativeRows(u32 first, u32 count) { assert(first == 14 && count == 2); ++rows; }
 void WarehouseBrowserUiNativePrint(const u16 *p, u32 x, u32 y) {
     assert(p == caption && x == 28 && y == 14); ++prints;
@@ -41,28 +43,58 @@ static void reset(void) {
     memset(counts,0,sizeof(counts));
     *field(0)=4; *field(0x18)=13; *field(0x1C)=22; *field(0x48)=2;
     owner=active=0; mask=5; counts[0]=2; counts[2]=3;
-    selects=mutations=prints=rows=ui=0; allow_mutation=1;
+    selects=mutations=prints=rows=ui=page_keys=0; allow_mutation=1;
+}
+static void tick(u16 pressed, u16 held) {
+    WarehouseBrowserUiHostInput[0] = pressed;
+    WarehouseBrowserUiHostInput[2] = held;
+    WarehouseBrowserUiBeforeInput(manager.bytes);
+}
+static void tap(u16 key) {
+    tick(key, key);
+    tick(0, 0);
 }
 int main(void) {
-    reset(); WarehouseBrowserUiHostInput[0]=0x100;
-    WarehouseBrowserUiBeforeInput(manager.bytes);
+    reset(); tap(0x100);
     assert(owner==0 && *field(0x44)==1 && selects==0 && !WarehouseBrowserUiHostInput[0]);
-    WarehouseBrowserUiHostInput[0]=0x100; WarehouseBrowserUiBeforeInput(manager.bytes);
+    tap(0x100);
     assert(owner==2 && *field(0x44)==0 && selects==2 && *field(0x48)==3);
-    WarehouseBrowserUiHostInput[0]=0x200; WarehouseBrowserUiBeforeInput(manager.bytes);
+    tap(0x200);
     assert(owner==0 && *field(0x44)==1);
-    /* A bank-held source keeps its owning cache and wraps its own pages. */
+    reset(); tick(0x300, 0x300);
+    assert(owner==2 && *field(0x44)==0 && selects==2);
+    tick(0, 0x300);
+    tick(0x200, 0x300);
+    assert(owner==2 && selects==2);
+    tick(0, 0);
+    tick(0x300, 0x300);
+    assert(owner==0 && !*field(0x44));
+    reset(); *field(0x44)=1;
+    tick(0x100, 0x100);
+    tick(0, 0x100);
+    assert(owner==0 && selects==0 && *field(0x44)==1);
+    tick(0x200, 0x300);
+    assert(owner==2 && *field(0x44)==0 && selects==2);
+    reset(); mask=1; *field(0x44)=1;
+    tick(0x300, 0x300);
+    assert(owner==0 && *field(0x44)==1 && selects==7);
+    /* A bank-held source keeps its owning cache during either shortcut. */
     reset(); *field(0x44)=1; *field(0x1C)=13; *(u16 *)(manager.bytes+0xF4)=6;
-    WarehouseBrowserUiHostInput[0]=0x100; WarehouseBrowserUiBeforeInput(manager.bytes);
+    tick(0x300, 0x300);
+    assert(owner==0 && *field(0x44)==1 && selects==0);
+    tick(0, 0);
+    tap(0x100);
     assert(owner==0 && !*field(0x44) && selects==0);
     /* Bag-held records can change target owner without changing bag ownership. */
     reset(); *field(0x44)=1; *field(0x1C)=0; *(u16 *)(manager.bytes+0xF4)=6;
-    WarehouseBrowserUiHostInput[0]=0x100; WarehouseBrowserUiBeforeInput(manager.bytes);
+    tap(0x100);
     assert(owner==2 && *field(0x1C)==0 && *(u16 *)(manager.bytes+0xF4)==6);
     reset(); *field(0x44)=1; *field(0x1C)=0; *(u16 *)(manager.bytes+0xF4)=6;
-    WarehouseBrowserUiHostInput[0]=0x101; WarehouseBrowserUiHostInput[1]=0x10;
-    WarehouseBrowserUiBeforeInput(manager.bytes);
-    assert(owner==2 && !WarehouseBrowserUiHostInput[0] && !WarehouseBrowserUiHostInput[1]);
+    WarehouseBrowserUiHostInput[1]=0x10;
+    tick(0x101, 0x100);
+    assert(!WarehouseBrowserUiHostInput[0] && !WarehouseBrowserUiHostInput[1]);
+    tick(0,0);
+    assert(owner==2);
     /* Foreign mutation reserves cache before native A, including empty-hand
        pickup. Allocation refusal consumes only A; B remains available. */
     reset(); owner=2; *field(0x48)=3; allow_mutation=0;

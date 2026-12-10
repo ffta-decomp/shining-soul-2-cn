@@ -5,7 +5,9 @@
 #define KEY_B 2u
 #define KEY_R 0x100u
 #define KEY_L 0x200u
-#define EMPTY_HAND 22u
+#define PAGE_KEYS (KEY_L | KEY_R)
+
+enum { KEY_GRACE = 2, KEY_DELAY_MASK = 3, PENDING_R = 4, PENDING_L = 8, SHORTCUT_USED = 16 };
 
 static volatile u32 *field(void *manager, u32 offset)
 {
@@ -57,7 +59,7 @@ static void refresh(void *manager)
                                (*field(manager, 0x44u) * 15u + cursor) * 16u);
 }
 
-static void turn_page(void *manager, u32 reverse)
+static void turn_page(void *manager, u32 reverse, u32 jump_owner)
 {
     u32 owner = WarehouseBrowserOwner();
     u32 pages;
@@ -68,7 +70,7 @@ static void turn_page(void *manager, u32 reverse)
     pages = WarehouseBrowserPages(owner);
     if (pages < 1u || pages > 5u || page >= pages)
         return;
-    if ((!reverse && page + 1u < pages) || (reverse && page)) {
+    if (!jump_owner && ((!reverse && page + 1u < pages) || (reverse && page))) {
         *field(manager, 0x44u) = reverse ? page - 1u : page + 1u;
         refresh(manager);
         return;
@@ -78,7 +80,7 @@ static void turn_page(void *manager, u32 reverse)
      * A bag-held item still belongs to the active character and may cross.
      */
     if (*field(manager, 0x1Cu) != 13u) {
-        for (step = 1u; step <= 8u; ++step) {
+        for (step = 1u; step <= (jump_owner ? 7u : 8u); ++step) {
             u32 next = reverse ? (owner + 8u - step) & 7u : (owner + step) & 7u;
             if (!WarehouseBrowserSelect(manager, next))
                 continue;
@@ -92,8 +94,50 @@ static void turn_page(void *manager, u32 reverse)
         }
         return;
     }
-    *field(manager, 0x44u) = reverse ? pages - 1u : 0u;
-    refresh(manager);
+    if (!jump_owner) {
+        *field(manager, 0x44u) = reverse ? pages - 1u : 0u;
+        refresh(manager);
+    }
+}
+
+static void page_input(void *manager, u32 state, u16 pressed, u8 *pending)
+{
+    u16 held = *input(2u) & PAGE_KEYS;
+    if (*pending == SHORTCUT_USED) {
+        if (!held)
+            *pending = 0;
+        if (pressed)
+            consume(PAGE_KEYS);
+        return;
+    }
+
+    /* Navigation and an inventory transaction must not share a tick. */
+    consume(PAGE_KEYS | KEY_A | KEY_B);
+    *input(1u) &= (u16)~0xF0u;
+    *input(2u) &= (u16)~0xF0u;
+    if (state == 15u || state == 20u || (*field(manager, 0x28u) & 1u)) {
+        *pending = 0;
+        return;
+    }
+    if (held == PAGE_KEYS || pressed == PAGE_KEYS) {
+        *pending = SHORTCUT_USED;
+        turn_page(manager, 0, 1);
+        return;
+    }
+
+    /* Give the other shoulder two updates before committing a single press. */
+    if (*pending) {
+        u32 reverse = (*pending & PENDING_L) != 0;
+        u16 key = reverse ? KEY_L : KEY_R;
+        if (!pressed && (held & key) && (*pending & KEY_DELAY_MASK) > 1) {
+            --*pending;
+            return;
+        }
+        *pending = 0;
+        turn_page(manager, reverse, 0);
+    }
+    if (pressed)
+        *pending = (pressed & KEY_L ? PENDING_L : PENDING_R) | KEY_GRACE;
 }
 
 void WarehouseBrowserUiBeforeInput(void *manager)
@@ -113,7 +157,7 @@ void WarehouseBrowserUiBeforeInput(void *manager)
     if (foreign && state == 15u) {
         *field(manager, 0x18u) = 14u;
         *field(manager, 4u) = *field(manager, 0x48u) - 1u;
-        consume(KEY_A | KEY_B | KEY_L | KEY_R);
+        consume(KEY_A | KEY_B | PAGE_KEYS);
         refresh(manager);
         return;
     }
@@ -126,18 +170,10 @@ void WarehouseBrowserUiBeforeInput(void *manager)
         !WarehouseBrowserPrepareMutation(manager))
         consume(KEY_A);
 
-    if (!(pressed & (KEY_L | KEY_R)))
-        return;
-    /* A page/owner change and an ownership transaction must never share the
-     * same native input pass: target cache reservation was checked above for
-     * the old owner. Require a fresh A after navigation.
-     */
-    consume(KEY_L | KEY_R | KEY_A | KEY_B);
-    *input(1u) &= (u16)~0xF0u;
-    *input(2u) &= (u16)~0xF0u;
-    if (state == 20u || (*field(manager, 0x28u) & 1u))
-        return;
-    turn_page(manager, (pressed & KEY_L) != 0u);
+    u8 *page_keys = WarehouseBrowserPageKeys();
+    u16 shoulders = pressed & PAGE_KEYS;
+    if (page_keys && (shoulders || *page_keys))
+        page_input(manager, state, shoulders, page_keys);
 }
 
 void WarehouseBrowserUiAfterInput(void *manager)

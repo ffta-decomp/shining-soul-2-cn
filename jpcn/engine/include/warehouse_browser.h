@@ -3,6 +3,7 @@
 #include "patch_types.h"
 u16 *WarehouseBrowserCaption(void);
 u32 *WarehouseBrowserUiState(void);
+u8 *WarehouseBrowserPageKeys(void);
 u32 WarehouseBrowserClass(void);
 u32 WarehouseBrowserAppearance(void);
 u8 *WarehouseBrowserAvatarTiles(void);

@@ -26,7 +26,7 @@ struct Owner {
 struct Browser {
     u32 magic;
     u32 active, selected;
-    u32 open;
+    u8 open, page_keys;
     u32 ui_state;
     union { u16 caption[32]; u32 tiles[32]; } avatar;
     u16 avatar_palette[16];
@@ -43,6 +43,7 @@ _Static_assert(sizeof(void *) == 4u && TAIL_BYTES == 8u, "ARM owner tail");
 #else
 _Static_assert(sizeof(struct Browser) <= TAIL_BYTES, "bounded character-owned tail");
 #endif
+_Static_assert(__builtin_offsetof(struct Browser, ui_state) == 16u, "key state fits the existing context");
 _Static_assert(__builtin_offsetof(struct Browser, avatar) % 4u == 0u, "tile queue source alignment");
 _Static_assert(__builtin_offsetof(struct Browser, avatar_palette) % 4u == 0u, "palette queue source alignment");
 
@@ -279,7 +280,7 @@ u32 WarehouseBrowserOpen(void *manager)
         ctx->magic=CONTEXT_MAGIC; ctx->active=slot;
     }
     if(ctx->active!=slot) return 0;
-    ctx->selected=slot; ctx->open=1;
+    ctx->selected=slot; ctx->open=1; ctx->page_keys=0;
     ctx->owners[slot].known=ctx->owners[slot].valid=1;
     ctx->owners[slot].character_class=read16(save+0x10u);
     ctx->owners[slot].appearance=read16(save+0x12u);
@@ -300,6 +301,12 @@ u32 WarehouseBrowserReady(void *manager)
 }
 u16 *WarehouseBrowserCaption(void) { struct Browser *c=context(); return c && c->magic==CONTEXT_MAGIC ? c->avatar.caption : (u16 *)0; }
 u32 *WarehouseBrowserUiState(void) { struct Browser *c=context(); return c && c->magic==CONTEXT_MAGIC ? &c->ui_state : (u32 *)0; }
+u8 *WarehouseBrowserPageKeys(void)
+{
+    struct Browser *ctx = context();
+    return ctx && ctx->magic == CONTEXT_MAGIC ? &ctx->page_keys : (u8 *)0;
+}
+
 u32 WarehouseBrowserOwner(void) { struct Browser *c=context(); return c && c->magic==CONTEXT_MAGIC ? c->selected : 8u; }
 u32 WarehouseBrowserCurrentSlot(void) { struct Browser *c=context(); return c && c->magic==CONTEXT_MAGIC ? c->active : 8u; }
 u32 WarehouseBrowserPages(u32 owner)
