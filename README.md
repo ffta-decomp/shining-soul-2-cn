@@ -41,3 +41,5 @@ python3 tools/build.py --rom /path/to/au2p.gba --output-dir build/eu
 ## Plus 发行补丁
 
 [Plus 0.7A(261212) HTML／BPS](https://github.com/ffta-decomp/shining-soul-2-cn/releases/tag/plus-0.7A-261212) 分为欧版多语言增强与中文专用增强，两版都需要原版欧版 AU2P Rev 0。HTML 在本机应用补丁，也可直接导出内置 BPS；发行不包含 ROM 或存档。功能、操作及两个独立版本的范围见[双语网站](https://ffta-decomp.github.io/shining-soul-2-cn/plus.html)。本 README 前述构建入口仍对应公库原有玩法补丁，完整 Plus 发行的功能范围以对应发行说明为准。
+
+[命名奖励完整文档](docs/name-rewards.md) · [在线奖励表](https://ffta-decomp.github.io/shining-soul-2-cn/name-rewards.html)

@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "edition_version": "Plus 0.7A(261212)",
+  "entries": [
+    {
+      "english": "Yoshi",
+      "triggers": [
+        "灵",
+        "敏"
+      ],
+      "reward": "灵巧 +5",
+      "reward_en": "DEX +5"
+    },
+    {
+      "english": "Iyoku",
+      "triggers": [
+        "火",
+        "炎"
+      ],
+      "reward": "火抗性 +30",
+      "reward_en": "Fire resistance +30"
+    },
+    {
+      "english": "Vjum",
+      "triggers": [
+        "衡",
+        "戒"
+      ],
+      "reward": "VJ 戒指（Atlus Ring）",
+      "reward_en": "Atlus Ring"
+    },
+    {
+      "english": "VJxSS",
+      "triggers": [
+        "拳",
+        "掌"
+      ],
+      "reward": "能量手套（Power Gloves）",
+      "reward_en": "Power Gloves"
+    },
+    {
+      "english": "Ninky",
+      "triggers": [
+        "力",
+        "猛"
+      ],
+      "reward": "力量 +5",
+      "reward_en": "STR +5"
+    },
+    {
+      "english": "Mizupin",
+      "triggers": [
+        "冰",
+        "霜"
+      ],
+      "reward": "冰抗性 +30",
+      "reward_en": "Ice resistance +30"
+    },
+    {
+      "english": "Taicho",
+      "triggers": [
+        "体",
+        "健"
+      ],
+      "reward": "体力 +5",
+      "reward_en": "VIT +5"
+    },
+    {
+      "english": "Hachi",
+      "triggers": [
+        "蛇",
+        "毒"
+      ],
+      "reward": "毒抗性 +30",
+      "reward_en": "Poison resistance +30"
+    },
+    {
+      "english": "Nindri",
+      "triggers": [
+        "梦",
+        "帽"
+      ],
+      "reward": "梦幻帽（Dream Hat）",
+      "reward_en": "Dream Hat"
+    },
+    {
+      "english": "Saohen",
+      "triggers": [
+        "光",
+        "辉"
+      ],
+      "reward": "光抗性 +30",
+      "reward_en": "Light resistance +30"
+    },
+    {
+      "english": "Montaka",
+      "triggers": [
+        "暗",
+        "影"
+      ],
+      "reward": "暗抗性 +30",
+      "reward_en": "Dark resistance +30"
+    },
+    {
+      "english": "Genomes",
+      "triggers": [
+        "基",
+        "因"
+      ],
+      "reward": "基因组戒指（Genome Ring）",
+      "reward_en": "Genome Ring"
+    },
+    {
+      "english": "Dengeki",
+      "triggers": [
+        "电",
+        "闪"
+      ],
+      "reward": "智力 +5、雷抗性 +30",
+      "reward_en": "INT +5 and Lightning resistance +30"
+    }
+  ]
+}

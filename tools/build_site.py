@@ -8,7 +8,7 @@ import shutil
 from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ('downloads.js', 'language.js','releases.json','enemy-names-en.json','index.en.html','plus.en.html','calculator.en.html','calculator.en.js','enemy-stats.en.html','enemy-stats.en.js', 'assets/plus/training-0.png', 'assets/plus/training-1.png', 'plus.html', 'plus.css', 'assets/plus/warehouse.png', 'assets/plus/stack-quantity.png', 'assets/plus/status.png', 'assets/plus/dialogue.png', 'assets/plus/tavern-return.png', 'index.html', 'style.css', 'calculator.html', 'calculator.js', 'calculator.css', 'calculator.wasm', 'calculator-data.json', 'site-settings.js', 'enemy-stats.html', 'enemy-stats.js', 'enemy-stats.json', 'enemy-stats.csv', 'src/calculator.c')
+FILES = ('name-rewards.json', 'name-rewards.html', 'name-rewards.en.html', 'downloads.js', 'language.js','releases.json','enemy-names-en.json','index.en.html','plus.en.html','calculator.en.html','calculator.en.js','enemy-stats.en.html','enemy-stats.en.js', 'assets/plus/training-0.png', 'assets/plus/training-1.png', 'plus.html', 'plus.css', 'assets/plus/warehouse.png', 'assets/plus/stack-quantity.png', 'assets/plus/status.png', 'assets/plus/dialogue.png', 'assets/plus/tavern-return.png', 'index.html', 'style.css', 'calculator.html', 'calculator.js', 'calculator.css', 'calculator.wasm', 'calculator-data.json', 'site-settings.js', 'enemy-stats.html', 'enemy-stats.js', 'enemy-stats.json', 'enemy-stats.csv', 'src/calculator.c')
 
 
 RELEASE_IDS = {"eu_multilingual_html", "eu_multilingual_bps", "cn_html", "cn_bps"}
@@ -41,6 +41,8 @@ def validate_release(source):
 
 
 def build(output):
+    from build_name_rewards import generate
+    generate(check=True)
     source = ROOT / 'site'
     output = output.resolve()
     if not output.is_relative_to(ROOT / 'build'):

@@ -48,3 +48,5 @@ BHE maintains this translation and enhancement project independently. It is not 
 ## Plus releases
 
 [Plus 0.7A(261212) HTML/BPS patches](https://github.com/ffta-decomp/shining-soul-2-cn/releases/tag/plus-0.7A-261212) provide separate European multilingual and Chinese editions. Both require an original European AU2P Rev 0 ROM. Each offline HTML tool applies its embedded patch or exports BPS without a ROM. No ROMs or saves are distributed. See the [bilingual Plus guide](https://ffta-decomp.github.io/shining-soul-2-cn/plus.en.html?lang=en) for controls and edition scope. The build command above continues to describe the existing public gameplay patch; consult the corresponding release notes for the complete Plus feature set.
+
+[Starting-name rewards](docs/name-rewards.en.md) · [Online table](https://ffta-decomp.github.io/shining-soul-2-cn/name-rewards.en.html?lang=en)
