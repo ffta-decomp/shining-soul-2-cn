@@ -44,3 +44,7 @@ the stack feature enabled for saves containing stacks.
 Thank you to the maintainers and all contributors of [MatyMeatBoy/SS2Decomp](https://github.com/MatyMeatBoy/SS2Decomp). Its decompilation and source reconstruction of the European AU2P release of *Shining Soul II* provide an important reference for native behavior analysis, damage formula checks, enemy data, and verification of enhancements.
 
 BHE maintains this translation and enhancement project independently. It is not an official upstream release or an endorsement by the upstream authors. The original game remains the property of its rights holders. Third-party work retains its attribution, source, and applicable license; this project's statements about its own additions do not supersede those rights or terms.
+
+## Plus releases
+
+[Plus 0.7A(261212) HTML/BPS patches](https://github.com/ffta-decomp/shining-soul-2-cn/releases/tag/plus-0.7A-261212) provide separate European multilingual and Chinese editions. Both require an original European AU2P Rev 0 ROM. Each offline HTML tool applies its embedded patch or exports BPS without a ROM. No ROMs or saves are distributed. See the [bilingual Plus guide](https://ffta-decomp.github.io/shining-soul-2-cn/plus.en.html?lang=en) for controls and edition scope. The build command above continues to describe the existing public gameplay patch; consult the corresponding release notes for the complete Plus feature set.

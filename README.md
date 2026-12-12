@@ -37,3 +37,7 @@ python3 tools/build.py --rom /path/to/au2p.gba --output-dir build/eu
 感谢 [MatyMeatBoy/SS2Decomp](https://github.com/MatyMeatBoy/SS2Decomp) 的维护者及所有贡献者。该项目对《Shining Soul II》欧版 AU2P 的反编译与源码重建，为本项目的原生行为分析、伤害公式核对、怪物数据整理及增强功能验证提供了重要参考。
 
 本项目的汉化与增强由 BHE 维护，并非上游官方发行，也不表示获得上游背书。原游戏权利归原权利人；引用或复用第三方成果时，应保留其署名、来源及适用许可证。本项目对新增成果的声明不覆盖原游戏或第三方成果。
+
+## Plus 发行补丁
+
+[Plus 0.7A(261212) HTML／BPS](https://github.com/ffta-decomp/shining-soul-2-cn/releases/tag/plus-0.7A-261212) 分为欧版多语言增强与中文专用增强，两版都需要原版欧版 AU2P Rev 0。HTML 在本机应用补丁，也可直接导出内置 BPS；发行不包含 ROM 或存档。功能、操作及两个独立版本的范围见[双语网站](https://ffta-decomp.github.io/shining-soul-2-cn/plus.html)。本 README 前述构建入口仍对应公库原有玩法补丁，完整 Plus 发行的功能范围以对应发行说明为准。
