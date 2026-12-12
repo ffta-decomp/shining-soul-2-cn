@@ -31,3 +31,9 @@ python3 tools/build.py --rom /path/to/au2p.gba --output-dir build/eu
 ## 普通版与 Plus 网站
 
 [在线工具与说明](https://ffta-decomp.github.io/shining-soul-2-cn/)提供八职业人物与伤害计算器，以及普通／困难分开的完整怪物数值表。计算器保留原版和 Plus 修正选项。网站源代码在 `site/`，构建与协作规则见 [AGENTS.md](AGENTS.md)。网站中的 Plus 说明不代表本仓库现有 ROM 构建已经集成全部增强功能。
+
+## 参考项目与致谢
+
+感谢 [MatyMeatBoy/SS2Decomp](https://github.com/MatyMeatBoy/SS2Decomp) 的维护者及所有贡献者。该项目对《Shining Soul II》欧版 AU2P 的反编译与源码重建，为本项目的原生行为分析、伤害公式核对、怪物数据整理及增强功能验证提供了重要参考。
+
+本项目的汉化与增强由 BHE 维护，并非上游官方发行，也不表示获得上游背书。原游戏权利归原权利人；引用或复用第三方成果时，应保留其署名、来源及适用许可证。本项目对新增成果的声明不覆盖原游戏或第三方成果。

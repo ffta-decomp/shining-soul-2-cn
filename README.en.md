@@ -38,3 +38,9 @@ compares the complete output.
 Retail EU save files load directly. Back up your SAV before switching. Keep
 the stack feature enabled for saves containing stacks.
 [Implementation and verification](docs/au2p-gameplay.md) · [简体中文](README.md)
+
+## References and acknowledgments
+
+Thank you to the maintainers and all contributors of [MatyMeatBoy/SS2Decomp](https://github.com/MatyMeatBoy/SS2Decomp). Its decompilation and source reconstruction of the European AU2P release of *Shining Soul II* provide an important reference for native behavior analysis, damage formula checks, enemy data, and verification of enhancements.
+
+BHE maintains this translation and enhancement project independently. It is not an official upstream release or an endorsement by the upstream authors. The original game remains the property of its rights holders. Third-party work retains its attribution, source, and applicable license; this project's statements about its own additions do not supersede those rights or terms.
