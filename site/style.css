@@ -50,3 +50,6 @@ tbody tr:last-child>*{border-bottom:0}
 @media(max-width:40rem){.wrap{width:calc(100% - 1.8rem)}.hero,.boss-grid{grid-template-columns:1fr}.hero{padding-top:2.4rem}.timeline{grid-template-columns:1fr}.timeline li{border-top:0;border-left:3px solid var(--accent);grid-template-columns:6rem 1fr;gap:.45rem}.draft{margin-left:0}.table-shell td,.table-shell th{padding:.56rem .54rem}tbody th{width:3.7rem}tbody td:last-child{width:5.25rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .class-lookup article{padding:0}.class-lookup h3{margin:0}.class-lookup a{display:block;padding:1rem 1.2rem}.class-lookup a:hover{color:var(--accent)}
+
+.lang-toggle{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:.35rem;padding:.3rem .5rem;cursor:pointer}
+@media(max-width:40rem){.top-inner{flex-wrap:wrap;padding-block:.65rem;gap:.5rem}nav{flex-wrap:wrap;gap:.7rem}.lang-toggle{font-size:.85rem}}
