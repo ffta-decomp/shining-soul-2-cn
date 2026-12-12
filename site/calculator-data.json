@@ -1,0 +1,304 @@
+{
+  "native_skill_fixes": {
+    "fighter_knife_charge": {
+      "class_id": 5,
+      "weapon_subtypes": [
+        6,
+        8
+      ],
+      "mode": 2,
+      "extra": 3,
+      "numerator_add": 8,
+      "denominator": 8,
+      "feature": "fighter-knife-charge-fix",
+      "preserve_knife_post": true,
+      "preserve_repeat_count": true
+    }
+  },
+  "adapter_inputs": {
+    "56": "fighter_knife_charge_fix",
+    "57": "display_edition_only"
+  },
+  "skill_names": [
+    [
+      "剑",
+      "斧",
+      "枪",
+      "盾",
+      "强化护甲",
+      "道具强化",
+      "反击",
+      "战术"
+    ],
+    [
+      "杖",
+      "火焰",
+      "冰冻",
+      "雷击",
+      "旋风",
+      "烈焰",
+      "魔法盾",
+      "冥想"
+    ],
+    [
+      "弓",
+      "枪",
+      "射程",
+      "魅惑",
+      "对空",
+      "召唤",
+      "暴击",
+      "回复"
+    ],
+    [
+      "斧",
+      "链球",
+      "盾",
+      "强化护甲",
+      "破甲",
+      "吐息",
+      "削弱",
+      "魔抗"
+    ],
+    [
+      "杖",
+      "链球",
+      "治疗",
+      "防护",
+      "抗性",
+      "祝福",
+      "光之盾",
+      "冥想"
+    ],
+    [
+      "爪",
+      "匕首",
+      "回避",
+      "暴击",
+      "反击",
+      "斗志",
+      "眩晕",
+      "回复"
+    ],
+    [
+      "杖",
+      "魔息",
+      "毒爆",
+      "暗黑之环",
+      "变身",
+      "剑舞",
+      "吸血",
+      "冥想"
+    ],
+    [
+      "剑",
+      "匕首",
+      "暴击",
+      "落物",
+      "影缚",
+      "加速",
+      "替身",
+      "暗杀"
+    ]
+  ],
+  "weapon_skills": [
+    {
+      "class_id": 0,
+      "slot": 0,
+      "weapon_subtype": 1,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 0,
+      "slot": 1,
+      "weapon_subtype": 2,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 0,
+      "slot": 2,
+      "weapon_subtype": 3,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 1,
+      "slot": 0,
+      "weapon_subtype": 5,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 2,
+      "slot": 0,
+      "weapon_subtype": 7,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 2,
+      "slot": 1,
+      "weapon_subtype": 3,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 3,
+      "slot": 0,
+      "weapon_subtype": 2,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 3,
+      "slot": 1,
+      "weapon_subtype": 4,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 4,
+      "slot": 0,
+      "weapon_subtype": 5,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 4,
+      "slot": 1,
+      "weapon_subtype": 4,
+      "percent_per_level": 8
+    },
+    {
+      "class_id": 5,
+      "slot": 0,
+      "weapon_subtype": 6,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 5,
+      "slot": 1,
+      "weapon_subtype": 8,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 6,
+      "slot": 0,
+      "weapon_subtype": 5,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 7,
+      "slot": 0,
+      "weapon_subtype": 1,
+      "percent_per_level": 10
+    },
+    {
+      "class_id": 7,
+      "slot": 1,
+      "weapon_subtype": 8,
+      "percent_per_level": 10
+    }
+  ],
+  "classes": [
+    {
+      "id": 0,
+      "key": "warrior",
+      "name": "战士"
+    },
+    {
+      "id": 1,
+      "key": "wizard",
+      "name": "魔法师"
+    },
+    {
+      "id": 2,
+      "key": "archer",
+      "name": "弓箭手"
+    },
+    {
+      "id": 3,
+      "key": "dragonute",
+      "name": "龙人"
+    },
+    {
+      "id": 4,
+      "key": "priestess",
+      "name": "僧侣"
+    },
+    {
+      "id": 5,
+      "key": "fighter",
+      "name": "格斗家"
+    },
+    {
+      "id": 6,
+      "key": "dark_wizard",
+      "name": "暗法师"
+    },
+    {
+      "id": 7,
+      "key": "ninja",
+      "name": "忍者"
+    }
+  ],
+  "weapon_types": [
+    {
+      "subtype": 1,
+      "key": "sword",
+      "name": "剑"
+    },
+    {
+      "subtype": 2,
+      "key": "axe",
+      "name": "斧"
+    },
+    {
+      "subtype": 3,
+      "key": "spear",
+      "name": "长枪"
+    },
+    {
+      "subtype": 4,
+      "key": "flail",
+      "name": "连枷"
+    },
+    {
+      "subtype": 5,
+      "key": "staff",
+      "name": "法杖"
+    },
+    {
+      "subtype": 6,
+      "key": "claw",
+      "name": "拳爪"
+    },
+    {
+      "subtype": 7,
+      "key": "bow",
+      "name": "弓"
+    },
+    {
+      "subtype": 8,
+      "key": "knife",
+      "name": "匕首"
+    }
+  ],
+  "source": {
+    "schema": 1,
+    "region": "AU2P",
+    "files": [
+      "src/code_0801AAF8.c",
+      "src/code_0801E244.c",
+      "engine/eu/strict_backstab.h"
+    ],
+    "snippets": {
+      "inl_08021C74": "6bb5eebc823ff44efe706a2b7c3d4d97c983560e98653e2f3924a5b0cba72ed6",
+      "inl_08021CE4": "f468d6d36cfc9d51e0250792dd83e293e8667bf1269d6a015b1ba2483c28d6c8",
+      "inl_08021D00": "b56394648532760915d812b8de27300271a426c40814b769afafcd0836f32330",
+      "sub_0801E5B0": "f68367b54b3615e11dbf694a27fb1cd0cf8f78bf0ed359704e6b4abe91d6657b",
+      "sub_0801B58C": "0be972a8cb51edb0c9c61c79fbd0f679f6faa3536034df9e92bd41eb3b7c8327",
+      "BA74_def": "b43079102e1c0aad33e42605e814fc45b5550c4fd5f53034ffda9df35cf02353",
+      "structs": "09d2cde7b4bd9f2f434741d022e4432c87cb3c43bc2bd71606a4bedc993eb349",
+      "strict_backstab": "40c28f30eaf29170e907e19e526d1165839fdb49e0aea175dd3a64bf7735aa18",
+      "attribute_attack": "da090b3e6763ab99c2c4909c2e68256de741b9a7a483b4627536d4817ff81915",
+      "attribute_tail": "8a8a22b2f3e1e0ccc14a291c17b8fdfd2211f5438f5db214594b1cf59dfa6c0f",
+      "knife_post": "b2f9d2e004acafd07959ba6f6ae9bbf3a603a9189145b3e741e6ef0a2acc7161",
+      "race_post": "1c0e275d0b204981939414e9121a665d9bebf8bb93b9317049554245bcc96e14"
+    }
+  },
+  "wasm_sha256": "4fef5f8643c927ed96678375c8ab3a39843e9321265bc3bc4630b21bfef2c263"
+}

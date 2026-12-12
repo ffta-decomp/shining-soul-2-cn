@@ -27,3 +27,7 @@ python3 tools/build.py --rom /path/to/au2p.gba --output-dir build/eu
 原版欧版存档可直接读入。第一次使用前复制一份 SAV。
 含堆叠的存档继续用启用了堆叠的补丁读写。
 [实现与验证](docs/au2p-gameplay.md) · [English](README.en.md)
+
+## 普通版与 Plus 网站
+
+[在线工具与说明](https://ffta-decomp.github.io/shining-soul-2-cn/)提供八职业人物与伤害计算器，以及普通／困难分开的完整怪物数值表。计算器保留原版和 Plus 修正选项。网站源代码在 `site/`，构建与协作规则见 [AGENTS.md](AGENTS.md)。网站中的 Plus 说明不代表本仓库现有 ROM 构建已经集成全部增强功能。
