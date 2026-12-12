@@ -8,12 +8,7 @@ import shutil
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = (
-    'index.html', 'style.css', 'calculator.html', 'calculator.js',
-    'calculator.css', 'calculator.wasm', 'calculator-data.json',
-    'site-settings.js', 'enemy-stats.html', 'enemy-stats.js',
-    'enemy-stats.json', 'enemy-stats.csv', 'src/calculator.c',
-)
+FILES = ('assets/plus/training-0.png', 'assets/plus/training-1.png', 'plus.html', 'plus.css', 'assets/plus/warehouse.png', 'assets/plus/stack-quantity.png', 'assets/plus/status.png', 'assets/plus/dialogue.png', 'assets/plus/tavern-return.png', 'index.html', 'style.css', 'calculator.html', 'calculator.js', 'calculator.css', 'calculator.wasm', 'calculator-data.json', 'site-settings.js', 'enemy-stats.html', 'enemy-stats.js', 'enemy-stats.json', 'enemy-stats.csv', 'src/calculator.c')
 
 
 def build(output):

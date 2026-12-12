@@ -22,3 +22,6 @@ __pycache__/
 /extracted/
 /private/
 /captures/
+
+# Reviewed Plus feature screenshots.
+!/site/assets/plus/*.png
