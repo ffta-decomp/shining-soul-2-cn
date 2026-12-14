@@ -1,6 +1,6 @@
 # Starting-name rewards
 
-Plus 0.7A(261212)
+Plus 0.10A(261213)
 
 Rewards are granted when creating a new character. Each character receives at most one reward; existing characters do not receive rewards retroactively.
 

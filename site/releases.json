@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "published",
-  "version": "0.7A(261212)",
+  "version": "0.10A(261213)",
   "input": "AU2P-original",
   "editions": [
     "EU-Multilingual",
@@ -10,19 +10,19 @@
   "assets": [
     {
       "id": "eu_multilingual_html",
-      "url": "https://github.com/ffta-decomp/shining-soul-2-cn/releases/download/plus-0.7A-261212/ShiningSoul2-AU2P-EU-Multilingual-Plus-0.7A-261212.html"
+      "url": "https://github.com/ffta-decomp/shining-soul-2-cn/releases/download/plus-0.10A-261213/ShiningSoul2-AU2P-EU-Multilingual-Plus-0.10A-261213.html"
     },
     {
       "id": "eu_multilingual_bps",
-      "url": "https://github.com/ffta-decomp/shining-soul-2-cn/releases/download/plus-0.7A-261212/ShiningSoul2-AU2P-EU-Multilingual-Plus-0.7A-261212.bps"
+      "url": "https://github.com/ffta-decomp/shining-soul-2-cn/releases/download/plus-0.10A-261213/ShiningSoul2-AU2P-EU-Multilingual-Plus-0.10A-261213.bps"
     },
     {
       "id": "cn_html",
-      "url": "https://github.com/ffta-decomp/shining-soul-2-cn/releases/download/plus-0.7A-261212/ShiningSoul2-AU2P-CN-Plus-0.7A-261212.html"
+      "url": "https://github.com/ffta-decomp/shining-soul-2-cn/releases/download/plus-0.10A-261213/ShiningSoul2-AU2P-CN-Plus-0.10A-261213.html"
     },
     {
       "id": "cn_bps",
-      "url": "https://github.com/ffta-decomp/shining-soul-2-cn/releases/download/plus-0.7A-261212/ShiningSoul2-AU2P-CN-Plus-0.7A-261212.bps"
+      "url": "https://github.com/ffta-decomp/shining-soul-2-cn/releases/download/plus-0.10A-261213/ShiningSoul2-AU2P-CN-Plus-0.10A-261213.bps"
     }
   ]
 }

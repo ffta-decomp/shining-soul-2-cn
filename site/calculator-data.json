@@ -3,13 +3,14 @@
     "fighter_knife_charge": {
       "class_id": 5,
       "weapon_subtypes": [
-        6,
         8
       ],
       "mode": 2,
       "extra": 3,
       "numerator_add": 8,
       "denominator": 8,
+      "turn_decay": 1,
+      "rule": "AB",
       "feature": "fighter-knife-charge-fix",
       "preserve_knife_post": true,
       "preserve_repeat_count": true
@@ -17,7 +18,8 @@
   },
   "adapter_inputs": {
     "56": "fighter_knife_charge_fix",
-    "57": "display_edition_only"
+    "57": "display_edition_only",
+    "58": "fighter_knife_turn_0_startup"
   },
   "skill_names": [
     [
@@ -25,15 +27,15 @@
       "斧",
       "枪",
       "盾",
-      "强化护甲",
-      "道具强化",
-      "反击",
+      "防具强化",
+      "药效强化",
+      "迎击",
       "战术"
     ],
     [
       "杖",
-      "火焰",
-      "冰冻",
+      "火球",
+      "冰晶",
       "雷击",
       "旋风",
       "烈焰",
@@ -45,46 +47,46 @@
       "枪",
       "射程",
       "魅惑",
-      "对空",
+      "对空特攻",
       "召唤",
       "暴击",
-      "回复"
+      "再生"
     ],
     [
       "斧",
       "链球",
       "盾",
-      "强化护甲",
+      "防具强化",
       "破甲",
-      "吐息",
-      "削弱",
-      "魔抗"
+      "龙息",
+      "威压",
+      "魔法抗性"
     ],
     [
       "杖",
       "链球",
       "治疗",
       "防护",
-      "抗性",
+      "抗性强化",
       "祝福",
-      "光之盾",
+      "圣光环",
       "冥想"
     ],
     [
-      "爪",
+      "拳爪",
       "匕首",
-      "回避",
+      "闪避",
       "暴击",
       "反击",
       "斗志",
-      "眩晕",
-      "回复"
+      "击晕",
+      "再生"
     ],
     [
       "杖",
       "魔息",
       "毒爆",
-      "暗黑之环",
+      "暗影环",
       "变身",
       "剑舞",
       "吸血",
@@ -93,12 +95,12 @@
     [
       "剑",
       "匕首",
-      "暴击",
-      "落物",
-      "影缚",
-      "加速",
-      "替身",
-      "暗杀"
+      "必杀术",
+      "落物术",
+      "影缚术",
+      "疾风术",
+      "替身术",
+      "暗杀术"
     ]
   ],
   "weapon_skills": [
@@ -293,12 +295,12 @@
       "sub_0801B58C": "0be972a8cb51edb0c9c61c79fbd0f679f6faa3536034df9e92bd41eb3b7c8327",
       "BA74_def": "b43079102e1c0aad33e42605e814fc45b5550c4fd5f53034ffda9df35cf02353",
       "structs": "09d2cde7b4bd9f2f434741d022e4432c87cb3c43bc2bd71606a4bedc993eb349",
-      "strict_backstab": "40c28f30eaf29170e907e19e526d1165839fdb49e0aea175dd3a64bf7735aa18",
+      "strict_backstab": "e4731dbddb968d5c27f800553ab7335911015b154a54b6443c3299be2515679b",
       "attribute_attack": "da090b3e6763ab99c2c4909c2e68256de741b9a7a483b4627536d4817ff81915",
       "attribute_tail": "8a8a22b2f3e1e0ccc14a291c17b8fdfd2211f5438f5db214594b1cf59dfa6c0f",
       "knife_post": "b2f9d2e004acafd07959ba6f6ae9bbf3a603a9189145b3e741e6ef0a2acc7161",
       "race_post": "1c0e275d0b204981939414e9121a665d9bebf8bb93b9317049554245bcc96e14"
     }
   },
-  "wasm_sha256": "4fef5f8643c927ed96678375c8ab3a39843e9321265bc3bc4630b21bfef2c263"
+  "wasm_sha256": "925dc87048be8915a7f0a72e352d943e9a3459bc94bba1b0220b4086002c0780"
 }

@@ -6,14 +6,14 @@ const definitions=[
 ['basic',0,'职业',5,'classes'],['basic',1,'武器类别',6,'weapons'],['basic',2,'攻击路径',5,[[0,'普通攻击'],[5,'蓄力攻击']]],
 ['basic',27,'属性输入模式',0,[[0,'原生派生攻击力'],[1,'四维与装备汇总']]],
 ['basic',3,'原生攻击力 base（s16）',356,-32768,32767],['basic',4,'原生 bonus（s16）',224,-32768,32767],
-['basic',5,'蓄力段数 q',7,0,7],['basic',8,'攻击者 +0xB2 原始值',0,0,65535],['basic',12,'目标防御',8,0,65535],
+['basic',5,'蓄力段数 q',7,0,7],['basic',58,'转刀序号 i（0 为起手）',1,0,8],['basic',8,'攻击者 +0xB2 原始值',0,0,65535],['basic',12,'目标防御',8,0,65535],
 ['basic',10,'原生暴击参数（s16）',16,-32768,32767],['basic',18,'本次暴击抽样值（0–127）',127,0,127],['basic',19,'本次伤害抽样值（0–49）',25,0,49],
 ['stats',28,'力量 STR（含加成）',100,0,32767],['stats',29,'灵巧 DEX（含加成）',20,0,32767],['stats',30,'智力 INT（含加成）',224,0,32767],['stats',31,'体力 VIT（含加成）',100,0,32767],
 ['stats',32,'武器原始攻击（+0x9C）',80,0,255],['stats',33,'武器强化值',0,0,255],['stats',34,'装备／Buff 额外攻击汇总',0,-32768,32767],['stats',35,'装备／Buff 防御汇总',0,-32768,32767],['stats',36,'装备／Buff 暴击汇总',0,-32768,32767],['stats',50,'铠甲原始防御',0,0,255],['stats',51,'铠甲强化',0,0,510],['stats',52,'盾牌原始防御',0,0,255],['stats',53,'盾牌强化',0,0,255],['stats',54,'头盔原始防御',0,0,255],['stats',55,'头盔强化',0,0,255],
 ['advanced',9,'0x200000 攻击标记',0,[[0,'未设置'],[2097152,'已设置（非蓄力）']]],['advanced',6,'magic +0x28',0,0,65535],['advanced',7,'mind +0x122（未命名）',0,0,65535],
 ['advanced',15,'攻击元素字段',0,[[0,'无元素'],...Array.from({length:7},(_,i)=>[i+1,`元素 ${i+1}`])]],['advanced',16,'对应目标抗性（s16）',0,-32768,32767],
 ['advanced',20,'noCrit 路径',0,[[0,'正常暴击判定'],[1,'noCrit：分母 1000']]],['advanced',21,'战士特攻启用',0,[[0,'未启用'],[1,'已启用']]],['advanced',13,'目标 kind',0,0,65535],
-['advanced',22,'忍者背刺技能启用',0,[[0,'未启用'],[1,'已启用']]],['advanced',24,'背刺资格规则',1,[[0,'原版：双方朝向差'],[1,'增强版：实际后方 90°']]],
+['advanced',22,'忍者背刺技能启用',0,[[0,'未启用'],[1,'已启用']]],['advanced',24,'背刺资格规则',1,[[0,'原版：双方朝向差'],[1,'增强版：实际后方 180°']]],
 ['advanced',11,'玩家朝向 0–7',6,0,7],['advanced',14,'敌人朝向 0–7',6,0,7],['advanced',25,'玩家相对敌人 X',12,-100000,100000],['advanced',26,'玩家相对敌人 Y',0,-100000,100000],
 ['advanced',23,'本次匕首快照段数',7,0,7],['advanced',38,'目标种族字段 +0x226',0,[[0,'其他'],[1,'种族 1'],[2,'种族 2']]],['advanced',37,'对种族 1 特攻 /10 因子（0 关闭）',0,0,255],['advanced',39,'对种族 2 特攻 /10 因子（0 关闭）',0,0,255]];
 function field(group,index,label,value,options,min,max){
@@ -47,10 +47,14 @@ function update(){
  for(let i=0;i<8;i++)elements.get(40+i).parentElement.firstChild.textContent=`${catalog.skill_names[values[0]][i]}（${i}）`;
  const supported=catalog.weapon_skills.filter(x=>x.class_id===values[0]).map(x=>x.weapon_subtype);
  for(const o of elements.get(1).options)o.textContent=catalog.weapon_types.find(x=>x.subtype===Number(o.value)).name+(supported.includes(Number(o.value))?'':'（无本职业武器技能）');
+ const applicable=values[0]===5&&values[1]===8&&values[2]===5;
+ const spin=elements.get(58);
+ spin.disabled=!applicable||!values[56];
+ spin.max=values[5]+1;
+ if(values[58]>values[5]+1)spin.value=values[58]=values[5]+1;
  const r=run(values);
  if(r[31]){$('#result').textContent='输入无有效结算';$('#ranges').replaceChildren();$('#stages').replaceChildren();$('#status').textContent='威力与防御同时为零，原生除法无定义。';return;}
- const applicable=values[0]===5&&values[1]===8&&values[2]===5;
- $('#charge-rule').textContent=applicable?(values[56]?'当前使用增强版修正：A×(q+8)/8；匕首快照后置修正仍保留。':'当前使用原版：A×(q+5)/4；匕首快照后置修正仍保留。'):'匕首倍率修正仅作用于格斗家的匕首蓄力。';
+ $('#charge-rule').textContent=applicable?(values[56]?'增强版修正（Plus 0.10A）· A×(q+8−max(0,i−1))/8。快照等级单独设置。':'当前使用原版：A×(q+5)/4；匕首快照后置修正仍保留。'):'匕首倍率修正仅作用于格斗家的匕首蓄力。';
  const p=Math.max(0,Math.min(128,(values[27]?r[2]:values[10])+2));
  $('#status').textContent=`计算核心已就绪 · 原生暴击机会 ${values[20]?'此路径无暴击':`${p}/128（${(p/128*100).toFixed(2)}%）`}`;
  $('#result').textContent=`${r[10]} 伤害`;

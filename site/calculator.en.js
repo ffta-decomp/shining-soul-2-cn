@@ -7,14 +7,14 @@ const definitions=[
 ['basic',0,'Class',5,'classes'],['basic',1,'Weapon type',6,'weapons'],['basic',2,'Attack path',5,[[0,'Normal attack'],[5,'Charged attack']]],
 ['basic',27,'Attribute input',0,[[0,'Native attack values'],[1,'Stats and equipment totals']]],
 ['basic',3,'Native attack base (s16)',356,-32768,32767],['basic',4,'Native bonus (s16)',224,-32768,32767],
-['basic',5,'Charge tier q',7,0,7],['basic',8,'Attacker +0xB2 raw value',0,0,65535],['basic',12,'Target defense',8,0,65535],
+['basic',5,'Charge tier q',7,0,7],['basic',58,'Knife spin i (0 = startup)',1,0,8],['basic',8,'Attacker +0xB2 raw value',0,0,65535],['basic',12,'Target defense',8,0,65535],
 ['basic',10,'Native critical parameter (s16)',16,-32768,32767],['basic',18,'Critical roll (0–127)',127,0,127],['basic',19,'Damage roll (0–49)',25,0,49],
 ['stats',28,'Strength STR (with bonuses)',100,0,32767],['stats',29,'Dexterity DEX (with bonuses)',20,0,32767],['stats',30,'Intelligence INT (with bonuses)',224,0,32767],['stats',31,'Vitality VIT (with bonuses)',100,0,32767],
 ['stats',32,'Weapon base attack (+0x9C)',80,0,255],['stats',33,'Weapon enhancement',0,0,255],['stats',34,'Equipment/buff attack total',0,-32768,32767],['stats',35,'Equipment/buff defense total',0,-32768,32767],['stats',36,'Equipment/buff critical total',0,-32768,32767],['stats',50,'Armor base defense',0,0,255],['stats',51,'Armor enhancement',0,0,510],['stats',52,'Shield base defense',0,0,255],['stats',53,'Shield enhancement',0,0,255],['stats',54,'Helmet base defense',0,0,255],['stats',55,'Helmet enhancement',0,0,255],
 ['advanced',9,'0x200000 attack flag',0,[[0,'Off'],[2097152,'On (non-charge)']]],['advanced',6,'magic +0x28',0,0,65535],['advanced',7,'mind +0x122 (unidentified)',0,0,65535],
 ['advanced',15,'Attack element',0,[[0,'None'],...Array.from({length:7},(_,i)=>[i+1,`Element ${i+1}`])]],['advanced',16,'Target resistance (s16)',0,-32768,32767],
 ['advanced',20,'noCrit path',0,[[0,'Normal critical check'],[1,'noCrit: divisor 1000']]],['advanced',21,'Warrior special attack',0,[[0,'Off'],[1,'On']]],['advanced',13,'Target kind',0,0,65535],
-['advanced',22,'Ninja backstab skill',0,[[0,'Off'],[1,'On']]],['advanced',24,'Backstab eligibility',1,[[0,'Original: direction comparison'],[1,'Enhanced: actual rear 90°']]],
+['advanced',22,'Ninja backstab skill',0,[[0,'Off'],[1,'On']]],['advanced',24,'Backstab eligibility',1,[[0,'Original: direction comparison'],[1,'Enhanced: actual rear 180°']]],
 ['advanced',11,'Player facing 0–7',6,0,7],['advanced',14,'Enemy facing 0–7',6,0,7],['advanced',25,'Player X relative to enemy',12,-100000,100000],['advanced',26,'Player Y relative to enemy',0,-100000,100000],
 ['advanced',23,'Knife snapshot tier',7,0,7],['advanced',38,'Target race +0x226',0,[[0,'Other'],[1,'Race 1'],[2,'Race 2']]],['advanced',37,'Race 1 bonus /10 (0 disables)',0,0,255],['advanced',39,'Race 2 bonus /10 (0 disables)',0,0,255]];
 function field(group,index,label,value,options,min,max){
@@ -48,10 +48,14 @@ function update(){
  for(let i=0;i<8;i++)elements.get(40+i).parentElement.firstChild.textContent=`${catalog.skill_names[values[0]][i]}（${i}）`;
  const supported=catalog.weapon_skills.filter(x=>x.class_id===values[0]).map(x=>x.weapon_subtype);
  for(const o of elements.get(1).options)o.textContent=catalog.weapon_types.find(x=>x.subtype===Number(o.value)).key+(supported.includes(Number(o.value))?'':' (no weapon skill for this class)');
+ const applicable=values[0]===5&&values[1]===8&&values[2]===5;
+ const spin=elements.get(58);
+ spin.disabled=!applicable||!values[56];
+ spin.max=values[5]+1;
+ if(values[58]>values[5]+1)spin.value=values[58]=values[5]+1;
  const r=run(values);
  if(r[31]){$('#result').textContent='No valid calculation';$('#ranges').replaceChildren();$('#stages').replaceChildren();$('#status').textContent='Power and defense are both zero; native division is undefined.';return;}
- const applicable=values[0]===5&&values[1]===8&&values[2]===5;
- $('#charge-rule').textContent=applicable?(values[56]?'Enhanced: A×(q+8)/8; knife snapshot postprocessing remains.':'Original: A×(q+5)/4; knife snapshot postprocessing remains.'):'The knife charge fix only applies to Fighter knife charge.';
+ $('#charge-rule').textContent=applicable?(values[56]?'Plus 0.10A · A×(q+8−max(0,i−1))/8. Set the snapshot separately.':'Original: A×(q+5)/4; knife snapshot postprocessing remains.'):'The knife charge fix only applies to Fighter knife charge.';
  const p=Math.max(0,Math.min(128,(values[27]?r[2]:values[10])+2));
  $('#status').textContent=`Ready · native critical chance ${values[20]?'no critical hits on this path':`${p}/128（${(p/128*100).toFixed(2)}%）`}`;
  $('#result').textContent=`${r[10]} damage`;

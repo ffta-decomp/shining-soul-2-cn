@@ -11,9 +11,11 @@ static u32 notify5B0(u16 x,u16 y){return 0;}
 #define SS2_EU_STRICT_BACKSTAB_H
 #include <stdint.h>
 
+enum { BACKSTAB_NONE = 0, BACKSTAB_INNER = 1, BACKSTAB_OUTER = 2 };
+
 /* Native directions: down, down-left, left, up-left, up, up-right,
  * right, down-right. Positions retain their native 24.8 precision.
- * The rear 90-degree cone includes its 45-degree edges. */
+ * Include both side boundaries of the rear half-plane, excluding overlap. */
 static inline unsigned StrictBackstabPoint(int32_t ax, int32_t ay,
                                            int32_t tx, int32_t ty,
                                            unsigned facing)
@@ -29,10 +31,12 @@ static inline unsigned StrictBackstabPoint(int32_t ax, int32_t ay,
     case 5: depth = dy - dx;  side = -dx - dy; break;
     case 6: depth = -dx;      side = -dy;      break;
     case 7: depth = -dx - dy; side = dx - dy;  break;
-    default: return 0;
+    default: return BACKSTAB_NONE;
     }
+    if (depth < 0 || (!dx && !dy)) return BACKSTAB_NONE;
     if (side < 0) side = -side;
-    return depth > 0 && side <= depth;
+    /* Both nonzero bands currently receive the same native multiplier. */
+    return side <= depth ? BACKSTAB_INNER : BACKSTAB_OUTER;
 }
 unsigned StrictBackstabEligible(const void *attacker, const void *target);
 #endif
@@ -244,7 +248,7 @@ s32 sub_0801E5B0(struct Atk5B0 *atk, struct Tgt5B0 *tgt, u8 *record, s32 noCrit)
                 extra = 2;
             }
         case 5:
-            if (atk->kind == 6 || (input[56] && sub_0801DE60() == 5 && atk->kind == 8)) {
+            if (atk->kind == 6) {
             mode3:
                 mode = 2;
                 extra = 3;
@@ -266,7 +270,12 @@ s32 sub_0801E5B0(struct Atk5B0 *atk, struct Tgt5B0 *tgt, u8 *record, s32 noCrit)
         }
         switch (mode) {
         case 0:
-            power = (u16)((atk->base + ((s16)atk->bonus >> 2)) * (atk->skill + 5) / 4);
+            if (input[56] && sub_0801DE60() == 5 && atk->kind == 8) {
+                int decay = input[58] > 1 && input[58] <= atk->skill + 1 ? input[58] - 1 : 0;
+                power = (u16)((atk->base + ((s16)atk->bonus >> 2)) * (atk->skill + 8 - decay) / 8);
+            } else {
+                power = (u16)((atk->base + ((s16)atk->bonus >> 2)) * (atk->skill + 5) / 4);
+            }
             break;
         case 1:
             power = (u16)((atk->base + ((s16)atk->bonus >> 2)) * (atk->skill + 18) / 20);
