@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>职业蓄力数值篇 · Shining Soul II</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="charge.css" />
+    <script src="language.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-inner">
+        <a class="brand" href="index.html">光明之魂 2</a>
+        <nav>
+          <a href="index.html">首页</a><a href="calculator.html">伤害计算器</a
+          ><a href="enemy-stats.html">怪物数值</a>
+          <button class="lang-toggle" type="button" onclick="ss2Language('en')">
+            English
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap guide">
+      <p class="eyebrow">AU2P　/　战斗数据</p>
+      <h1>职业蓄力数值篇</h1>
+      <p>
+        按职业查看七档蓄力的攻击参数、段数和 SP 消耗，比较武器、法术及忍术。
+      </p>
+      <div id="filters"></div>
+      <div id="results" aria-live="polite">正在读取数据…</div>
+      <footer class="footer">
+        BHE · 欧版反编译参考与致谢
+        <a href="https://github.com/MatyMeatBoy/SS2Decomp"
+          >MatyMeatBoy / SS2Decomp</a
+        >
+        · <a href="charge-data.json">JSON</a>
+      </footer>
+    </main>
+    <script type="module" src="charge.js"></script>
+  </body>
+</html>

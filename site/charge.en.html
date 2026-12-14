@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Charged attacks by class · Shining Soul II</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="charge.css" />
+    <script src="language.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-inner">
+        <a class="brand" href="index.en.html">Shining Soul II</a>
+        <nav>
+          <a href="index.en.html">Home</a
+          ><a href="calculator.en.html">Calculator</a
+          ><a href="enemy-stats.en.html">Enemies</a>
+          <button class="lang-toggle" type="button" onclick="ss2Language('zh')">
+            中文
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap guide">
+      <p class="eyebrow">AU2P　/　COMBAT DATA</p>
+      <h1>Charged attacks by class</h1>
+      <p>
+        Compare attack power, hits and SP across all seven tiers of weapons,
+        spells and ninja arts.
+      </p>
+      <div id="filters"></div>
+      <div id="results" aria-live="polite">Loading data…</div>
+      <footer class="footer">
+        BHE · European version · decompilation credits
+        <a href="https://github.com/MatyMeatBoy/SS2Decomp"
+          >MatyMeatBoy / SS2Decomp</a
+        >
+        · <a href="charge-data.json">JSON</a>
+      </footer>
+    </main>
+    <script type="module" src="charge.js"></script>
+  </body>
+</html>
