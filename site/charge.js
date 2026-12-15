@@ -123,7 +123,7 @@ const opt = (k, s) => '<option value="' + k + '">' + s + "</option>";
 const editions = {
   0: t("欧版原版", "Original EU"),
   10: "Plus 0.10A",
-  11: t("Plus 0.11A · 本地候选", "Plus 0.11A · candidate"),
+  11: t("Plus 0.11A · 中文网盘", "Plus 0.11A · Chinese cloud"),
 };
 const params = new URLSearchParams(location.search);
 let q = tiers.includes(+params.get("q")) ? +params.get("q") : 7;
@@ -150,7 +150,7 @@ const job = $("#job"),
 job.value = /^[0-7]$/.test(params.get("job")) ? params.get("job") : "all";
 edition.value = ["0", "10", "11"].includes(params.get("edition"))
   ? params.get("edition")
-  : "10";
+  : "11";
 const match = (k) => job.value === "all" || job.value === k[0];
 const row = (k, n) =>
   (data.weapons[k][edition.value] || data.weapons[k][0])[n - 1];
@@ -229,9 +229,10 @@ const formula = {
 const knife = {
   0: "(q + 5) / 4",
   10: "(q + 8 − max(0, i − 1)) / 8",
-  11: "(q + 8) / 8 × (8 + i) / 16",
+  11: "(q + 8) / 8 × 0.5",
 };
 function rule(k) {
+  if (k === "51" && edition.value === "11") return knife[11] + t("。每转与起手相同。"," · Every spin matches the opener.");
   if (k === "51")
     return (
       knife[edition.value] +
@@ -289,8 +290,8 @@ function render() {
     );
   let html = note(
     t(
-      "版本切换仅影响格斗家匕首。0.11A 为本地候选，公开下载仍为 0.10A。",
-      "Only Fighter knives change between editions. 0.11A is a local candidate. Public downloads remain at 0.10A.",
+      "版本切换仅影响格斗家匕首。中文版网盘为 0.11A，GitHub 补丁为 0.10A。",
+      "Only Fighter knives change between editions. Chinese cloud release 0.11A. GitHub patches 0.10A.",
     ),
   );
   html += section(
